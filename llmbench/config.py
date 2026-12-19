@@ -69,6 +69,7 @@ class TaskSpec:
     judge_arg: str | None = None
     fresh: bool = False
     source: str = ""
+    source_url: str = ""
     scoring: str = ""
     note: str = ""
 

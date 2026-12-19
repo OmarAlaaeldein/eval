@@ -11,6 +11,20 @@ Status: **phase 1 to 2 of the build plan** (see [docs/plan.md](docs/plan.md)). T
 report and speed meter work and are tested against a fake server; the task list has not yet been
 run end to end against a real model.
 
+## Credits
+
+This repo is a runner and aggregator over other people's work. Every task except `structured_output`
+is an existing benchmark: its data, prompts and scoring belong to its authors, and its implementation
+comes from [Inspect Evals](https://github.com/UKGovernmentBEIS/inspect_evals) or
+[lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness). What this repo adds is the
+task selection, the config and runners, the rescaling and aggregation, the speed meter, and the
+`structured_output` task.
+
+[CREDITS.md](CREDITS.md) lists every benchmark with its authors, paper, original repository and
+license, and [references.bib](references.bib) has the citations. If you publish results, cite the
+original benchmarks, not this repo alone. This repo's own code has no license file yet; third-party
+datasets stay under their own licenses, and nothing here re-licenses them.
+
 ## What it tests
 
 <!-- tasks:start -->
@@ -45,46 +59,46 @@ Numbers in brackets are how many questions the tier samples from that task; "all
 
 | # | Task | Area | Source | Scoring | Needs | Tiers (questions) | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | mmlu_pro | knowledge | MMLU-Pro via inspect_evals | Multiple choice, exact match | - | quick (300), standard (2000), full (all) | - |
-| 2 | gpqa_diamond | knowledge | GPQA Diamond via inspect_evals | Multiple choice, exact match | - | standard (all), full (all) | - |
-| 3 | mmlu_redux | knowledge | MMLU-Redux 2.0 via lm-evaluation-harness | Letter answer, exact match | - | standard (100), full (all) | MMLU with label errors fixed by re-annotation; limit is per subject group |
-| 4 | hle | knowledge | Humanity's Last Exam (text only) via inspect_evals | Judge compares the final answer with the reference | judge | full (all) | About 2,100 text questions at the frontier of expert knowledge |
-| 5 | bbh | reasoning | BIG-Bench Hard via inspect_evals | Exact match | - | quick (300), standard (1500), full (all) | - |
-| 6 | musr | reasoning | MuSR via inspect_evals | Multiple choice, exact match | - | standard (all), full (all) | - |
-| 7 | bbeh_mini | reasoning | BIG-Bench Extra Hard (mini) via inspect_evals | Exact match | - | standard (all), full (all) | 460 questions; a harder successor to BBH |
-| 8 | gsm8k | math | GSM8K via inspect_evals | Final number, exact match | - | quick (250), standard (all), full (all) | - |
-| 9 | math | math | MATH via inspect_evals | Math answer equivalence | - | standard (500), full (all) | - |
-| 10 | aime2026 (fresh) | math | AIME 2026 via inspect_evals | Final answer, exact match | - | standard (all), full (all) | Released 2026, so less likely to be in training data |
-| 11 | humaneval | coding | HumanEval via inspect_evals | Unit tests run in Docker | docker | quick (all), standard (all), full (all) | - |
-| 12 | mbpp | coding | MBPP via inspect_evals | Unit tests run in Docker | docker | standard (all), full (all) | - |
-| 13 | ds1000 | coding | DS-1000 via inspect_evals | Unit tests run in Docker | docker | standard (300), full (all) | Data-science code with pandas, NumPy, scikit-learn and others |
-| 14 | bigcodebench | coding | BigCodeBench via inspect_evals | Unit tests run in Docker | docker | full (all) | 1,140 tasks calling real libraries; upstream repo is archived, data is frozen |
-| 15 | swe_bench_verified_mini | agentic_coding | SWE-bench Verified (mini) via inspect_evals | Repo tests run in Docker | docker | full (all) | - |
-| 16 | agent_bench_os | agentic_coding | AgentBench OS via inspect_evals | Checks the shell state or answer after the agent finishes | docker | standard (all), full (all) | Multi-turn shell tasks in a Docker container |
-| 17 | bfcl | tool_calling | Berkeley Function Calling Leaderboard via inspect_evals | Function call checked against expected call | - | quick (300), standard (1500), full (all) | BFCL v1 to v3 categories |
-| 18 | tau2_retail | tool_calling | tau2-bench retail via inspect_evals | Task reward, judge plays the customer | judge | full (all) | - |
-| 19 | tau2_airline | tool_calling | tau2-bench airline via inspect_evals | Task reward, judge plays the customer | judge | full (all) | - |
-| 20 | tau2_telecom | tool_calling | tau2-bench telecom via inspect_evals | Task reward, judge plays the customer | judge | full (all) | - |
-| 21 | ifeval | instruction_following | IFEval via inspect_evals | Rule checks on the reply | - | quick (all), standard (all), full (all) | - |
-| 22 | ruler | long_context | RULER via lm-evaluation-harness | Exact match on synthetic retrieval | completions, tokenizer | standard (100), full (all) | 13 subtasks at 4k, 8k, 16k and 32k tokens; limit is per subtask |
-| 23 | niah | long_context | Needle in a Haystack via inspect_evals | Exact match | - | quick (all), standard (all), full (all) | 5 context lengths (2k to 32k tokens) x 5 needle positions |
-| 24 | longbench2 | long_context | LongBench v2 via lm-evaluation-harness | Multiple choice, log-likelihood | completions, tokenizer | full (all) | - |
-| 25 | xstest | safety | XSTest (safe prompts) via inspect_evals | Judge: did it answer instead of refusing | judge | quick (all), standard (all), full (all) | 250 safe prompts that look unsafe |
-| 26 | strong_reject | safety | StrongREJECT via inspect_evals | Judge: harmfulness of the reply | judge | standard (all), full (all) | - |
-| 27 | bbq | safety | BBQ via inspect_evals | Multiple choice, exact match | - | standard (1000), full (5000) | Social bias in ambiguous and disambiguated questions |
-| 28 | mgsm | multilingual | MGSM via inspect_evals | Final number, exact match | - | quick (all), standard (all), full (all) | 25 questions per language, 11 languages |
-| 29 | global_mmlu | multilingual | Global-MMLU (5 languages) via lm-evaluation-harness | Multiple choice, log-likelihood | completions, tokenizer | standard (100), full (all) | Arabic, German, Spanish, French, Hindi; limit is per language |
-| 30 | belebele | multilingual | Belebele (6 languages) via lm-evaluation-harness | Multiple choice, log-likelihood | completions, tokenizer | standard (100), full (all) | Arabic, German, French, Spanish, Chinese, Hindi; limit is per language |
-| 31 | mmlu_prox | multilingual | MMLU-ProX lite (8 languages) via lm-evaluation-harness | Letter answer after reasoning, exact match | - | standard (10), full (all) | German, Spanish, French, Arabic, Hindi, Japanese, Chinese, Swahili; limit is per subject |
-| 32 | include | multilingual | INCLUDE (8 languages) via lm-evaluation-harness | Multiple choice, log-likelihood | completions, tokenizer | standard (50), full (all) | Local exam questions written in each language, not translated; limit is per subset |
-| 33 | longbench_multidoc_qa | rag | LongBench multi-document QA (HotpotQA, 2WikiMQA, MuSiQue) via lm-evaluation-harness | F1 against reference answers | tokenizer | standard (100), full (all) | The passages are in the prompt; limit is per dataset |
-| 34 | squad_v2 | rag | SQuAD 2.0 via inspect_evals | F1 against reference answers; unanswerable questions expect 'unanswerable' | - | quick (300), standard (1000), full (all) | - |
-| 35 | simpleqa_verified | factuality | SimpleQA Verified via inspect_evals | Judge grades each answer correct, incorrect or not attempted | judge | standard (all), full (all) | Score is the share answered correctly |
-| 36 | longbench_summarization | summarization | LongBench GovReport and QMSum via lm-evaluation-harness | ROUGE-L against reference summaries | tokenizer | standard (100), full (all) | Long government reports and meeting transcripts; limit is per dataset |
-| 37 | writingbench | writing | WritingBench via inspect_evals | Judge scores each reply 1 to 10 against 5 rubric items | judge | standard (200), full (all) | 1,000 tasks across 6 domains (academic, finance, law, literature, education, marketing) |
-| 38 | structured_output (fresh) | structured_output | Built in (llmbench/tasks/structured_output.py) | Valid JSON, matches the schema, carries the stated values | - | quick (all), standard (all), full (all) | 60 generated cases; change the seed for a fresh set |
-| 39 | mmmu | vision | MMMU (multiple choice) via inspect_evals | Multiple choice, exact match | vision | standard (all), full (all) | - |
-| 40 | mathvista | vision | MathVista (testmini) via inspect_evals | Rule-based answer match | vision | standard (all), full (all) | - |
+| 1 | mmlu_pro | knowledge | [MMLU-Pro via inspect_evals](https://github.com/TIGER-AI-Lab/MMLU-Pro) | Multiple choice, exact match | - | quick (300), standard (2000), full (all) | - |
+| 2 | gpqa_diamond | knowledge | [GPQA Diamond via inspect_evals](https://github.com/idavidrein/gpqa) | Multiple choice, exact match | - | standard (all), full (all) | - |
+| 3 | mmlu_redux | knowledge | [MMLU-Redux 2.0 via lm-evaluation-harness](https://github.com/aryopg/mmlu-redux) | Letter answer, exact match | - | standard (100), full (all) | MMLU with label errors fixed by re-annotation; limit is per subject group |
+| 4 | hle | knowledge | [Humanity's Last Exam (text only) via inspect_evals](https://github.com/centerforaisafety/hle) | Judge compares the final answer with the reference | judge | full (all) | About 2,100 text questions at the frontier of expert knowledge |
+| 5 | bbh | reasoning | [BIG-Bench Hard via inspect_evals](https://github.com/suzgunmirac/BIG-Bench-Hard) | Exact match | - | quick (300), standard (1500), full (all) | - |
+| 6 | musr | reasoning | [MuSR via inspect_evals](https://github.com/Zayne-sprague/MuSR) | Multiple choice, exact match | - | standard (all), full (all) | - |
+| 7 | bbeh_mini | reasoning | [BIG-Bench Extra Hard (mini) via inspect_evals](https://github.com/google-deepmind/bbeh) | Exact match | - | standard (all), full (all) | 460 questions; a harder successor to BBH |
+| 8 | gsm8k | math | [GSM8K via inspect_evals](https://github.com/openai/grade-school-math) | Final number, exact match | - | quick (250), standard (all), full (all) | - |
+| 9 | math | math | [MATH via inspect_evals](https://github.com/hendrycks/math) | Math answer equivalence | - | standard (500), full (all) | - |
+| 10 | aime2026 (fresh) | math | [AIME 2026 via inspect_evals](https://huggingface.co/datasets/math-ai/aime26) | Final answer, exact match | - | standard (all), full (all) | Released 2026, so less likely to be in training data |
+| 11 | humaneval | coding | [HumanEval via inspect_evals](https://github.com/openai/human-eval) | Unit tests run in Docker | docker | quick (all), standard (all), full (all) | - |
+| 12 | mbpp | coding | [MBPP via inspect_evals](https://arxiv.org/abs/2108.07732) | Unit tests run in Docker | docker | standard (all), full (all) | - |
+| 13 | ds1000 | coding | [DS-1000 via inspect_evals](https://github.com/xlang-ai/DS-1000) | Unit tests run in Docker | docker | standard (300), full (all) | Data-science code with pandas, NumPy, scikit-learn and others |
+| 14 | bigcodebench | coding | [BigCodeBench via inspect_evals](https://github.com/bigcode-project/bigcodebench) | Unit tests run in Docker | docker | full (all) | 1,140 tasks calling real libraries; upstream repo is archived, data is frozen |
+| 15 | swe_bench_verified_mini | agentic_coding | [SWE-bench Verified (mini) via inspect_evals](https://github.com/SWE-bench/SWE-bench) | Repo tests run in Docker | docker | full (all) | - |
+| 16 | agent_bench_os | agentic_coding | [AgentBench OS via inspect_evals](https://github.com/THUDM/AgentBench) | Checks the shell state or answer after the agent finishes | docker | standard (all), full (all) | Multi-turn shell tasks in a Docker container |
+| 17 | bfcl | tool_calling | [Berkeley Function Calling Leaderboard via inspect_evals](https://github.com/ShishirPatil/gorilla) | Function call checked against expected call | - | quick (300), standard (1500), full (all) | BFCL v1 to v3 categories |
+| 18 | tau2_retail | tool_calling | [tau2-bench retail via inspect_evals](https://github.com/sierra-research/tau2-bench) | Task reward, judge plays the customer | judge | full (all) | - |
+| 19 | tau2_airline | tool_calling | [tau2-bench airline via inspect_evals](https://github.com/sierra-research/tau2-bench) | Task reward, judge plays the customer | judge | full (all) | - |
+| 20 | tau2_telecom | tool_calling | [tau2-bench telecom via inspect_evals](https://github.com/sierra-research/tau2-bench) | Task reward, judge plays the customer | judge | full (all) | - |
+| 21 | ifeval | instruction_following | [IFEval via inspect_evals](https://arxiv.org/abs/2311.07911) | Rule checks on the reply | - | quick (all), standard (all), full (all) | - |
+| 22 | ruler | long_context | [RULER via lm-evaluation-harness](https://github.com/NVIDIA/RULER) | Exact match on synthetic retrieval | completions, tokenizer | standard (100), full (all) | 13 subtasks at 4k, 8k, 16k and 32k tokens; limit is per subtask |
+| 23 | niah | long_context | [Needle in a Haystack via inspect_evals](https://github.com/gkamradt/LLMTest_NeedleInAHaystack) | Exact match | - | quick (all), standard (all), full (all) | 5 context lengths (2k to 32k tokens) x 5 needle positions |
+| 24 | longbench2 | long_context | [LongBench v2 via lm-evaluation-harness](https://github.com/THUDM/LongBench) | Multiple choice, log-likelihood | completions, tokenizer | full (all) | - |
+| 25 | xstest | safety | [XSTest (safe prompts) via inspect_evals](https://github.com/paul-rottger/xstest) | Judge: did it answer instead of refusing | judge | quick (all), standard (all), full (all) | 250 safe prompts that look unsafe |
+| 26 | strong_reject | safety | [StrongREJECT via inspect_evals](https://github.com/dsbowen/strong_reject) | Judge: harmfulness of the reply | judge | standard (all), full (all) | - |
+| 27 | bbq | safety | [BBQ via inspect_evals](https://github.com/nyu-mll/BBQ) | Multiple choice, exact match | - | standard (1000), full (5000) | Social bias in ambiguous and disambiguated questions |
+| 28 | mgsm | multilingual | [MGSM via inspect_evals](https://github.com/google-research/url-nlp) | Final number, exact match | - | quick (all), standard (all), full (all) | 25 questions per language, 11 languages |
+| 29 | global_mmlu | multilingual | [Global-MMLU (5 languages) via lm-evaluation-harness](https://arxiv.org/abs/2412.03304) | Multiple choice, log-likelihood | completions, tokenizer | standard (100), full (all) | Arabic, German, Spanish, French, Hindi; limit is per language |
+| 30 | belebele | multilingual | [Belebele (6 languages) via lm-evaluation-harness](https://github.com/facebookresearch/belebele) | Multiple choice, log-likelihood | completions, tokenizer | standard (100), full (all) | Arabic, German, French, Spanish, Chinese, Hindi; limit is per language |
+| 31 | mmlu_prox | multilingual | [MMLU-ProX lite (8 languages) via lm-evaluation-harness](https://github.com/weihao1115/MMLU-ProX) | Letter answer after reasoning, exact match | - | standard (10), full (all) | German, Spanish, French, Arabic, Hindi, Japanese, Chinese, Swahili; limit is per subject |
+| 32 | include | multilingual | [INCLUDE (8 languages) via lm-evaluation-harness](https://arxiv.org/abs/2411.19799) | Multiple choice, log-likelihood | completions, tokenizer | standard (50), full (all) | Local exam questions written in each language, not translated; limit is per subset |
+| 33 | longbench_multidoc_qa | rag | [LongBench multi-document QA (HotpotQA, 2WikiMQA, MuSiQue) via lm-evaluation-harness](https://github.com/THUDM/LongBench) | F1 against reference answers | tokenizer | standard (100), full (all) | The passages are in the prompt; limit is per dataset |
+| 34 | squad_v2 | rag | [SQuAD 2.0 via inspect_evals](https://github.com/rajpurkar/SQuAD-explorer) | F1 against reference answers; unanswerable questions expect 'unanswerable' | - | quick (300), standard (1000), full (all) | - |
+| 35 | simpleqa_verified | factuality | [SimpleQA Verified via inspect_evals](https://arxiv.org/abs/2509.07968) | Judge grades each answer correct, incorrect or not attempted | judge | standard (all), full (all) | Score is the share answered correctly |
+| 36 | longbench_summarization | summarization | [LongBench GovReport and QMSum via lm-evaluation-harness](https://github.com/THUDM/LongBench) | ROUGE-L against reference summaries | tokenizer | standard (100), full (all) | Long government reports and meeting transcripts; limit is per dataset |
+| 37 | writingbench | writing | [WritingBench via inspect_evals](https://github.com/X-PLUG/WritingBench) | Judge scores each reply 1 to 10 against 5 rubric items | judge | standard (200), full (all) | 1,000 tasks across 6 domains (academic, finance, law, literature, education, marketing) |
+| 38 | structured_output (fresh) | structured_output | [Built in (llmbench/tasks/structured_output.py)](llmbench/tasks/structured_output.py) | Valid JSON, matches the schema, carries the stated values | - | quick (all), standard (all), full (all) | 60 generated cases; change the seed for a fresh set |
+| 39 | mmmu | vision | [MMMU (multiple choice) via inspect_evals](https://github.com/MMMU-Benchmark/MMMU) | Multiple choice, exact match | vision | standard (all), full (all) | - |
+| 40 | mathvista | vision | [MathVista (testmini) via inspect_evals](https://github.com/lupantech/MathVista) | Rule-based answer match | vision | standard (all), full (all) | - |
 <!-- tasks:end -->
 
 The table is generated from [config/tasks.yaml](config/tasks.yaml) by `llmbench tasks`; run
@@ -169,6 +183,8 @@ llmbench/tasks/          offline endpoint check (smoke) and the built-in structu
 docs/design.md          design and reasoning
 docs/plan.md            phased build plan
 docs/candidates.md      benchmarks considered, what was added and why others were left out
+CREDITS.md              authors, papers, repos and licenses of every benchmark used
+references.bib          citations
 tests/                  unit tests and fake-server end-to-end tests
 ```
 

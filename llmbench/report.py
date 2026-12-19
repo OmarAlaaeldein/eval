@@ -155,5 +155,6 @@ def task_table(specs: list) -> str:
             n += 1
             needs = ", ".join(s.requires) or "-"
             fresh = " (fresh)" if s.fresh else ""
-            lines.append(f"| {n} | {s.id}{fresh} | {area} | {s.source} | {s.scoring} | {needs} | {tier_cell(s)} | {s.note or '-'} |")
+            src = f"[{s.source}]({s.source_url})" if s.source_url else s.source
+            lines.append(f"| {n} | {s.id}{fresh} | {area} | {src} | {s.scoring} | {needs} | {tier_cell(s)} | {s.note or '-'} |")
     return "\n".join(lines) + "\n"

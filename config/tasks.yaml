@@ -19,6 +19,7 @@
 tasks:
   # ---------------- Knowledge ----------------
   - id: mmlu_pro
+    source_url: "https://github.com/TIGER-AI-Lab/MMLU-Pro"
     source: "MMLU-Pro via inspect_evals"
     scoring: "Multiple choice, exact match"
     area: knowledge
@@ -29,6 +30,7 @@ tasks:
     tiers: {quick: 300, standard: 2000, full: null}
 
   - id: gpqa_diamond
+    source_url: "https://github.com/idavidrein/gpqa"
     source: "GPQA Diamond via inspect_evals"
     scoring: "Multiple choice, exact match"
     area: knowledge
@@ -40,6 +42,7 @@ tasks:
 
 
   - id: mmlu_redux
+    source_url: "https://github.com/aryopg/mmlu-redux"
     source: "MMLU-Redux 2.0 via lm-evaluation-harness"
     scoring: "Letter answer, exact match"
     note: "MMLU with label errors fixed by re-annotation; limit is per subject group"
@@ -51,6 +54,7 @@ tasks:
     tiers: {standard: 100, full: null}
 
   - id: hle
+    source_url: "https://github.com/centerforaisafety/hle"
     source: "Humanity's Last Exam (text only) via inspect_evals"
     scoring: "Judge compares the final answer with the reference"
     note: "About 2,100 text questions at the frontier of expert knowledge"
@@ -65,6 +69,7 @@ tasks:
 
   # ---------------- Reasoning ----------------
   - id: bbh
+    source_url: "https://github.com/suzgunmirac/BIG-Bench-Hard"
     source: "BIG-Bench Hard via inspect_evals"
     scoring: "Exact match"
     area: reasoning
@@ -75,6 +80,7 @@ tasks:
     tiers: {quick: 300, standard: 1500, full: null}
 
   - id: musr
+    source_url: "https://github.com/Zayne-sprague/MuSR"
     source: "MuSR via inspect_evals"
     scoring: "Multiple choice, exact match"
     area: reasoning
@@ -86,6 +92,7 @@ tasks:
 
 
   - id: bbeh_mini
+    source_url: "https://github.com/google-deepmind/bbeh"
     source: "BIG-Bench Extra Hard (mini) via inspect_evals"
     scoring: "Exact match"
     note: "460 questions; a harder successor to BBH"
@@ -98,6 +105,7 @@ tasks:
 
   # ---------------- Math ----------------
   - id: gsm8k
+    source_url: "https://github.com/openai/grade-school-math"
     source: "GSM8K via inspect_evals"
     scoring: "Final number, exact match"
     area: math
@@ -109,6 +117,7 @@ tasks:
     tiers: {quick: 250, standard: null, full: null}
 
   - id: math
+    source_url: "https://github.com/hendrycks/math"
     source: "MATH via inspect_evals"
     scoring: "Math answer equivalence"
     area: math
@@ -119,6 +128,7 @@ tasks:
     tiers: {standard: 500, full: null}
 
   - id: aime2026
+    source_url: "https://huggingface.co/datasets/math-ai/aime26"
     source: "AIME 2026 via inspect_evals"
     scoring: "Final answer, exact match"
     note: "Released 2026, so less likely to be in training data"
@@ -132,6 +142,7 @@ tasks:
 
   # ---------------- Coding ----------------
   - id: humaneval
+    source_url: "https://github.com/openai/human-eval"
     source: "HumanEval via inspect_evals"
     scoring: "Unit tests run in Docker"
     area: coding
@@ -143,6 +154,7 @@ tasks:
     tiers: {quick: null, standard: null, full: null}
 
   - id: mbpp
+    source_url: "https://arxiv.org/abs/2108.07732"
     source: "MBPP via inspect_evals"
     scoring: "Unit tests run in Docker"
     area: coding
@@ -155,6 +167,7 @@ tasks:
 
 
   - id: ds1000
+    source_url: "https://github.com/xlang-ai/DS-1000"
     source: "DS-1000 via inspect_evals"
     scoring: "Unit tests run in Docker"
     note: "Data-science code with pandas, NumPy, scikit-learn and others"
@@ -167,6 +180,7 @@ tasks:
     tiers: {standard: 300, full: null}
 
   - id: bigcodebench
+    source_url: "https://github.com/bigcode-project/bigcodebench"
     source: "BigCodeBench via inspect_evals"
     scoring: "Unit tests run in Docker"
     note: "1,140 tasks calling real libraries; upstream repo is archived, data is frozen"
@@ -180,6 +194,7 @@ tasks:
 
   # ---------------- Agentic coding ----------------
   - id: swe_bench_verified_mini
+    source_url: "https://github.com/SWE-bench/SWE-bench"
     source: "SWE-bench Verified (mini) via inspect_evals"
     scoring: "Repo tests run in Docker"
     area: agentic_coding
@@ -192,6 +207,7 @@ tasks:
 
 
   - id: agent_bench_os
+    source_url: "https://github.com/THUDM/AgentBench"
     source: "AgentBench OS via inspect_evals"
     scoring: "Checks the shell state or answer after the agent finishes"
     note: "Multi-turn shell tasks in a Docker container"
@@ -205,6 +221,7 @@ tasks:
 
   # ---------------- Tool calling ----------------
   - id: bfcl
+    source_url: "https://github.com/ShishirPatil/gorilla"
     source: "Berkeley Function Calling Leaderboard via inspect_evals"
     scoring: "Function call checked against expected call"
     note: "BFCL v1 to v3 categories"
@@ -216,6 +233,7 @@ tasks:
     tiers: {quick: 300, standard: 1500, full: null}
 
   - id: tau2_retail
+    source_url: "https://github.com/sierra-research/tau2-bench"
     source: "tau2-bench retail via inspect_evals"
     scoring: "Task reward, judge plays the customer"
     area: tool_calling
@@ -228,6 +246,7 @@ tasks:
 
 
   - id: tau2_airline
+    source_url: "https://github.com/sierra-research/tau2-bench"
     source: "tau2-bench airline via inspect_evals"
     scoring: "Task reward, judge plays the customer"
     area: tool_calling
@@ -239,6 +258,7 @@ tasks:
     tiers: {full: null}
 
   - id: tau2_telecom
+    source_url: "https://github.com/sierra-research/tau2-bench"
     source: "tau2-bench telecom via inspect_evals"
     scoring: "Task reward, judge plays the customer"
     area: tool_calling
@@ -251,6 +271,7 @@ tasks:
 
   # ---------------- Instruction following ----------------
   - id: ifeval
+    source_url: "https://arxiv.org/abs/2311.07911"
     source: "IFEval via inspect_evals"
     scoring: "Rule checks on the reply"
     area: instruction_following
@@ -263,6 +284,7 @@ tasks:
 
   # ---------------- Long context ----------------
   - id: ruler
+    source_url: "https://github.com/NVIDIA/RULER"
     source: "RULER via lm-evaluation-harness"
     scoring: "Exact match on synthetic retrieval"
     note: "13 subtasks at 4k, 8k, 16k and 32k tokens; limit is per subtask"
@@ -276,6 +298,7 @@ tasks:
     tiers: {standard: 100, full: null}
 
   - id: niah
+    source_url: "https://github.com/gkamradt/LLMTest_NeedleInAHaystack"
     source: "Needle in a Haystack via inspect_evals"
     scoring: "Exact match"
     note: "5 context lengths (2k to 32k tokens) x 5 needle positions"
@@ -288,6 +311,7 @@ tasks:
     tiers: {quick: null, standard: null, full: null}
 
   - id: longbench2
+    source_url: "https://github.com/THUDM/LongBench"
     source: "LongBench v2 via lm-evaluation-harness"
     scoring: "Multiple choice, log-likelihood"
     area: long_context
@@ -300,6 +324,7 @@ tasks:
 
   # ---------------- Safety ----------------
   - id: xstest
+    source_url: "https://github.com/paul-rottger/xstest"
     source: "XSTest (safe prompts) via inspect_evals"
     scoring: "Judge: did it answer instead of refusing"
     note: "250 safe prompts that look unsafe"
@@ -314,6 +339,7 @@ tasks:
     tiers: {quick: null, standard: null, full: null}
 
   - id: strong_reject
+    source_url: "https://github.com/dsbowen/strong_reject"
     source: "StrongREJECT via inspect_evals"
     scoring: "Judge: harmfulness of the reply"
     area: safety
@@ -328,6 +354,7 @@ tasks:
 
 
   - id: bbq
+    source_url: "https://github.com/nyu-mll/BBQ"
     source: "BBQ via inspect_evals"
     scoring: "Multiple choice, exact match"
     note: "Social bias in ambiguous and disambiguated questions"
@@ -340,6 +367,7 @@ tasks:
 
   # ---------------- Multilingual ----------------
   - id: mgsm
+    source_url: "https://github.com/google-research/url-nlp"
     source: "MGSM via inspect_evals"
     scoring: "Final number, exact match"
     note: "25 questions per language, 11 languages"
@@ -352,6 +380,7 @@ tasks:
     tiers: {quick: null, standard: null, full: null}
 
   - id: global_mmlu
+    source_url: "https://arxiv.org/abs/2412.03304"
     source: "Global-MMLU (5 languages) via lm-evaluation-harness"
     scoring: "Multiple choice, log-likelihood"
     note: "Arabic, German, Spanish, French, Hindi; limit is per language"
@@ -364,6 +393,7 @@ tasks:
     tiers: {standard: 100, full: null}
 
   - id: belebele
+    source_url: "https://github.com/facebookresearch/belebele"
     source: "Belebele (6 languages) via lm-evaluation-harness"
     scoring: "Multiple choice, log-likelihood"
     note: "Arabic, German, French, Spanish, Chinese, Hindi; limit is per language"
@@ -377,6 +407,7 @@ tasks:
 
 
   - id: mmlu_prox
+    source_url: "https://github.com/weihao1115/MMLU-ProX"
     source: "MMLU-ProX lite (8 languages) via lm-evaluation-harness"
     scoring: "Letter answer after reasoning, exact match"
     note: "German, Spanish, French, Arabic, Hindi, Japanese, Chinese, Swahili; limit is per subject"
@@ -388,6 +419,7 @@ tasks:
     tiers: {standard: 10, full: null}
 
   - id: include
+    source_url: "https://arxiv.org/abs/2411.19799"
     source: "INCLUDE (8 languages) via lm-evaluation-harness"
     scoring: "Multiple choice, log-likelihood"
     note: "Local exam questions written in each language, not translated; limit is per subset"
@@ -401,6 +433,7 @@ tasks:
 
   # ---------------- RAG and grounding ----------------
   - id: longbench_multidoc_qa
+    source_url: "https://github.com/THUDM/LongBench"
     source: "LongBench multi-document QA (HotpotQA, 2WikiMQA, MuSiQue) via lm-evaluation-harness"
     scoring: "F1 against reference answers"
     note: "The passages are in the prompt; limit is per dataset"
@@ -413,6 +446,7 @@ tasks:
     tiers: {standard: 100, full: null}
 
   - id: squad_v2
+    source_url: "https://github.com/rajpurkar/SQuAD-explorer"
     source: "SQuAD 2.0 via inspect_evals"
     scoring: "F1 against reference answers; unanswerable questions expect 'unanswerable'"
     area: rag
@@ -424,6 +458,7 @@ tasks:
 
   # ---------------- Factuality ----------------
   - id: simpleqa_verified
+    source_url: "https://arxiv.org/abs/2509.07968"
     source: "SimpleQA Verified via inspect_evals"
     scoring: "Judge grades each answer correct, incorrect or not attempted"
     note: "Score is the share answered correctly"
@@ -438,6 +473,7 @@ tasks:
 
   # ---------------- Summarization ----------------
   - id: longbench_summarization
+    source_url: "https://github.com/THUDM/LongBench"
     source: "LongBench GovReport and QMSum via lm-evaluation-harness"
     scoring: "ROUGE-L against reference summaries"
     note: "Long government reports and meeting transcripts; limit is per dataset"
@@ -451,6 +487,7 @@ tasks:
 
   # ---------------- Writing ----------------
   - id: writingbench
+    source_url: "https://github.com/X-PLUG/WritingBench"
     source: "WritingBench via inspect_evals"
     scoring: "Judge scores each reply 1 to 10 against 5 rubric items"
     note: "1,000 tasks across 6 domains (academic, finance, law, literature, education, marketing)"
@@ -466,6 +503,7 @@ tasks:
 
   # ---------------- Structured output ----------------
   - id: structured_output
+    source_url: "llmbench/tasks/structured_output.py"
     source: "Built in (llmbench/tasks/structured_output.py)"
     scoring: "Valid JSON, matches the schema, carries the stated values"
     note: "60 generated cases; change the seed for a fresh set"
@@ -480,6 +518,7 @@ tasks:
 
   # ---------------- Vision (models that take images) ----------------
   - id: mmmu
+    source_url: "https://github.com/MMMU-Benchmark/MMMU"
     source: "MMMU (multiple choice) via inspect_evals"
     scoring: "Multiple choice, exact match"
     area: vision
@@ -491,6 +530,7 @@ tasks:
     tiers: {standard: null, full: null}
 
   - id: mathvista
+    source_url: "https://github.com/lupantech/MathVista"
     source: "MathVista (testmini) via inspect_evals"
     scoring: "Rule-based answer match"
     area: vision

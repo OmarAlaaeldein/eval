@@ -42,3 +42,10 @@ def test_readme_task_table_matches_registry():
     assert start in readme and end in readme
     block = readme.split(start)[1].split(end)[0].strip()
     assert block == task_table(load_tasks()).strip(), "README task table is stale: run scripts/update_readme.py"
+
+
+def test_every_task_is_credited():
+    credits = (ROOT / "CREDITS.md").read_text()
+    for s in load_tasks():
+        assert f"| {s.id} |" in credits, f"{s.id} missing from CREDITS.md"
+        assert s.source_url, f"{s.id} has no source_url"

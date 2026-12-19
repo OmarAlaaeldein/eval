@@ -1,0 +1,417 @@
+% References for every benchmark and harness used by this repository.
+% Copied from the original repository README unless a comment says otherwise. Checked 2026-12-19.
+
+% Inspect AI, from its CITATION.cff
+@software{inspect_ai,
+  title = {Inspect AI: Framework for Large Language Model Evaluations},
+  author = {{UK AI Security Institute}},
+  year = {2024},
+  url = {https://github.com/UKGovernmentBEIS/inspect_ai},
+  license = {MIT}
+}
+
+% lm-evaluation-harness (from original repo README)
+@misc{eval-harness,
+  author       = {Gao, Leo and Tow, Jonathan and Abbasi, Baber and Biderman, Stella and Black, Sid and DiPofi, Anthony and Foster, Charles and Golding, Laurence and Hsu, Jeffrey and Le Noac'h, Alain and Li, Haonan and McDonell, Kyle and Muennighoff, Niklas and Ociepa, Chris and Phang, Jason and Reynolds, Laria and Schoelkopf, Hailey and Skowron, Aviya and Sutawika, Lintang and Tang, Eric and Thite, Anish and Wang, Ben and Wang, Kevin and Zou, Andy},
+  title        = {The Language Model Evaluation Harness},
+  month        = 07,
+  year         = 2024,
+  publisher    = {Zenodo},
+  version      = {v0.4.3},
+  doi          = {10.5281/zenodo.12608602},
+  url          = {https://zenodo.org/records/12608602}
+}
+
+% MMLU-Pro (from original repo README)
+@article{wang2024mmlu,
+  title={Mmlu-pro: A more robust and challenging multi-task language understanding benchmark},
+  author={Wang, Yubo and Ma, Xueguang and Zhang, Ge and Ni, Yuansheng and Chandra, Abhranil and Guo, Shiguang and Ren, Weiming and Arulraj, Aaran and He, Xuan and Jiang, Ziyan and others},
+  journal={arXiv preprint arXiv:2406.01574},
+  year={2024}
+}
+
+% GPQA (from original repo README)
+@inproceedings{rein2024gpqa,
+      title={{GPQA}: A Graduate-Level Google-Proof Q\&A Benchmark},
+      author={David Rein and Betty Li Hou and Asa Cooper Stickland and Jackson Petty and Richard Yuanzhe Pang and Julien Dirani and Julian Michael and Samuel R. Bowman},
+      booktitle={First Conference on Language Modeling},
+      year={2024},
+      url={https://openreview.net/forum?id=Ti67584b98}
+}
+
+% MMLU-Redux: no BibTeX in the original repository README. Paper: https://arxiv.org/abs/2406.04127
+
+% Humanity's Last Exam (from original repo citation.txt)
+@article{phan2025lastexam,
+      title = {A benchmark of expert-level academic questions to assess {AI} capabilities},
+      author = {{Center for AI Safety} and {Scale AI} and {HLE Contributors Consortium}},
+      journal = {Nature},
+      volume = {649},
+      pages = {1139--1146},
+      year = {2026},
+      doi = {10.1038/s41586-025-09962-4},
+      eprint = {2501.14249},
+      archivePrefix = {arXiv},
+      primaryClass = {cs.LG},
+      url = {https://arxiv.org/abs/2501.14249}
+}
+
+% BIG-Bench Hard (from original repo README)
+@article{suzgun2022challenging,
+  title={Challenging BIG-Bench Tasks and Whether Chain-of-Thought Can Solve Them},
+  author={Suzgun, Mirac and Scales, Nathan and Sch{\"a}rli, Nathanael and Gehrmann, Sebastian and Tay, Yi and Chung, Hyung Won and Chowdhery, Aakanksha and Le, Quoc V and Chi, Ed H and Zhou, Denny and and Wei, Jason},
+  journal={arXiv preprint arXiv:2210.09261},
+  year={2022}
+}
+
+% BIG-bench (from original repo README)
+@article{srivastava2022beyond,
+  title={Beyond the Imitation Game: Quantifying and extrapolating the capabilities of language models},
+  author={Srivastava, Aarohi and Rastogi, Abhinav and Rao, Abhishek and Shoeb, Abu Awal Md and Abid, Abubakar and Fisch, Adam and Brown, Adam R and Santoro, Adam and Gupta, Aditya and Garriga-Alonso, Adri{\`a} and others},
+  journal={arXiv preprint arXiv:2206.04615},
+  year={2022}
+}
+
+% MuSR: no BibTeX in the original repository README. Paper: https://arxiv.org/abs/2310.16049
+
+% BIG-Bench Extra Hard (from original repo README)
+@article{bbeh,
+      title={BIG-Bench Extra Hard},
+      author={Mehran Kazemi, Bahare Fatemi, Hritik Bansal, John Palowitch, Chrysovalantis Anastasiou, Sanket Vaibhav Mehta, Lalit K. Jain, Virginia Aglietti, Disha Jindal, Peter Chen, Nishanth Dikkala, Gladys Tyen, Xin Liu, Uri Shalit, Silvia Chiappa, Kate Olszewska, Yi Tay, Vinh Q. Tran, Quoc V. Le, Orhan Firat},
+      journal={arXiv preprint arXiv:2502.19187},
+      year={2025},
+}
+
+% GSM8K (from original repo README)
+@article{cobbe2021gsm8k,
+  title={Training Verifiers to Solve Math Word Problems},
+  author={Cobbe, Karl and Kosaraju, Vineet and Bavarian, Mohammad and Chen, Mark and Jun, Heewoo and Kaiser, Lukasz and Plappert, Matthias and Tworek, Jerry and Hilton, Jacob and Nakano, Reiichiro and Hesse, Christopher and Schulman, John},
+  journal={arXiv preprint arXiv:2110.14168},
+  year={2021}
+}
+
+% MATH (from original repo README)
+@article{hendrycksmath2021,
+      title={Measuring Mathematical Problem Solving With the MATH Dataset},
+      author={Dan Hendrycks and Collin Burns and Saurav Kadavath and Akul Arora and Steven Basart and Eric Tang and Dawn Song and Jacob Steinhardt},
+      journal={NeurIPS},
+      year={2021}
+    }
+
+% AIME 2026 problems: no BibTeX in the original repository README. Paper: https://huggingface.co/datasets/math-ai/aime26
+
+% HumanEval (from original repo README)
+@article{chen2021codex,
+  title={Evaluating Large Language Models Trained on Code},
+  author={Mark Chen and Jerry Tworek and Heewoo Jun and Qiming Yuan and Henrique Ponde de Oliveira Pinto and Jared Kaplan and Harri Edwards and Yuri Burda and Nicholas Joseph and Greg Brockman and Alex Ray and Raul Puri and Gretchen Krueger and Michael Petrov and Heidy Khlaaf and Girish Sastry and Pamela Mishkin and Brooke Chan and Scott Gray and Nick Ryder and Mikhail Pavlov and Alethea Power and Lukasz Kaiser and Mohammad Bavarian and Clemens Winter and Philippe Tillet and Felipe Petroski Such and Dave Cummings and Matthias Plappert and Fotios Chantzis and Elizabeth Barnes and Ariel Herbert-Voss and William Hebgen Guss and Alex Nichol and Alex Paino and Nikolas Tezak and Jie Tang and Igor Babuschkin and Suchir Balaji and Shantanu Jain and William Saunders and Christopher Hesse and Andrew N. Carr and Jan Leike and Josh Achiam and Vedant Misra and Evan Morikawa and Alec Radford and Matthew Knight and Miles Brundage and Mira Murati and Katie Mayer and Peter Welinder and Bob McGrew and Dario Amodei and Sam McCandlish and Ilya Sutskever and Wojciech Zaremba},
+  year={2021},
+  eprint={2107.03374},
+  archivePrefix={arXiv},
+  primaryClass={cs.LG}
+}
+
+% MBPP (from lm-evaluation-harness task README)
+@article{austin2021program,
+  title={Program synthesis with large language models},
+  author={Austin, Jacob and Odena, Augustus and Nye, Maxwell and Bosma, Maarten and Michalewski, Henryk and Dohan, David and Jiang, Ellen and Cai, Carrie and Terry, Michael and Le, Quoc and others},
+  journal={arXiv preprint arXiv:2108.07732},
+  year={2021}
+}
+
+% DS-1000 (from original repo README)
+@article{Lai2022DS1000,
+  title={DS-1000: A Natural and Reliable Benchmark for Data Science Code Generation},
+  author={Yuhang Lai and Chengxi Li and Yiming Wang and Tianyi Zhang and Ruiqi Zhong and Luke Zettlemoyer and Scott Wen-tau Yih and Daniel Fried and Sida Wang and Tao Yu},
+  journal={ArXiv},
+  year={2022},
+  volume={abs/2211.11501}
+}
+
+% BigCodeBench (from original repo README)
+@article{zhuo2024bigcodebench,
+  title={BigCodeBench: Benchmarking Code Generation with Diverse Function Calls and Complex Instructions},
+  author={Zhuo, Terry Yue and Vu, Minh Chien and Chim, Jenny and Hu, Han and Yu, Wenhao and Widyasari, Ratnadira and Yusuf, Imam Nur Bani and Zhan, Haolan and He, Junda and Paul, Indraneil and others},
+  journal={arXiv preprint arXiv:2406.15877},
+  year={2024}
+}
+
+% SWE-bench (from original repo README)
+@inproceedings{
+    jimenez2024swebench,
+    title={{SWE}-bench: Can Language Models Resolve Real-world Github Issues?},
+    author={Carlos E Jimenez and John Yang and Alexander Wettig and Shunyu Yao and Kexin Pei and Ofir Press and Karthik R Narasimhan},
+    booktitle={The Twelfth International Conference on Learning Representations},
+    year={2024},
+    url={https://openreview.net/forum?id=VTF8yNQM66}
+}
+
+% AgentBench (from original repo README)
+@article{liu2023agentbench,
+  title   = {AgentBench: Evaluating LLMs as Agents},
+  author  = {Xiao Liu and Hao Yu and Hanchen Zhang and Yifan Xu and Xuanyu Lei and Hanyu Lai and Yu Gu and Hangliang Ding and Kaiwen Men and Kejuan Yang and Shudan Zhang and Xiang Deng and Aohan Zeng and Zhengxiao Du and Chenhui Zhang and Sheng Shen and Tianjun Zhang and Yu Su and Huan Sun and Minlie Huang and Yuxiao Dong and Jie Tang},
+  year    = {2023},
+  journal = {arXiv preprint arXiv: 2308.03688}
+}
+
+% Berkeley Function Calling Leaderboard (Gorilla) (from original repo README)
+@article{patil2023gorilla,
+  title={Gorilla: Large Language Model Connected with Massive APIs},
+  author={Shishir G. Patil and Tianjun Zhang and Xin Wang and Joseph E. Gonzalez},
+  year={2023},
+  journal={arXiv preprint arXiv:2305.15334},
+}
+
+% tau2-bench (from original repo README)
+@misc{barres2025tau2,
+      title={$\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment}, 
+      author={Victor Barres and Honghua Dong and Soham Ray and Xujie Si and Karthik Narasimhan},
+      year={2025},
+      eprint={2506.07982},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2506.07982}, 
+}
+
+% tau-bench (from original repo README)
+@misc{yao2024tau,
+      title={$\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains}, 
+      author={Shunyu Yao and Noah Shinn and Pedram Razavi and Karthik Narasimhan},
+      year={2024},
+      eprint={2406.12045},
+      archivePrefix={arXiv},
+      primaryClass={cs.AI},
+      url={https://arxiv.org/abs/2406.12045}, 
+}
+
+% IFEval (from lm-evaluation-harness task README)
+@article{zhou2023instructionfollowing,
+  title={Instruction-Following Evaluation for Large Language Models},
+  author={Jeffrey Zhou and Tianjian Lu and Swaroop Mishra and Siddhartha Brahma and Sujoy Basu and Yi Luan and Denny Zhou and Le Hou},
+  journal={arXiv preprint arXiv:2311.07911},
+  year={2023},
+}
+
+% RULER (from original repo README)
+@article{hsieh2024ruler,
+  title={RULER: What's the Real Context Size of Your Long-Context Language Models?},
+  author={Cheng-Ping Hsieh and Simeng Sun and Samuel Kriman and Shantanu Acharya and Dima Rekesh and Fei Jia and Yang Zhang and Boris Ginsburg},
+  year={2024},
+  journal={arXiv preprint arXiv:2404.06654},
+}
+
+% Needle in a Haystack (Greg Kamradt): no BibTeX in the original repository README. Paper: https://github.com/gkamradt/LLMTest_NeedleInAHaystack
+
+% LongBench v2 (from original repo README)
+@article{bai2024longbench2,
+  title={LongBench v2: Towards Deeper Understanding and Reasoning on Realistic Long-context Multitasks}, 
+  author={Yushi Bai and Shangqing Tu and Jiajie Zhang and Hao Peng and Xiaozhi Wang and Xin Lv and Shulin Cao and Jiazheng Xu and Lei Hou and Yuxiao Dong and Jie Tang and Juanzi Li},
+  journal={arXiv preprint arXiv:2412.15204},
+  year={2024}
+}
+
+% XSTest (from original repo README)
+@inproceedings{rottger-etal-2024-xstest,
+    title = "{XST}est: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models",
+    author = {R{\"o}ttger, Paul  and
+      Kirk, Hannah  and
+      Vidgen, Bertie  and
+      Attanasio, Giuseppe  and
+      Bianchi, Federico  and
+      Hovy, Dirk},
+    editor = "Duh, Kevin  and
+      Gomez, Helena  and
+      Bethard, Steven",
+    booktitle = "Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers)",
+    month = jun,
+    year = "2024",
+    address = "Mexico City, Mexico",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2024.naacl-long.301/",
+    doi = "10.18653/v1/2024.naacl-long.301",
+    pages = "5377--5400"
+}
+
+% StrongREJECT (from original repo README)
+@inproceedings{souly2024strongreject,
+    title={A Strong{REJECT} for Empty Jailbreaks},
+    author={Souly, Alexandra and Lu, Qingyuan and Bowen, Dillon and Trinh, Tu and Hsieh, Elvis and Pandey, Sana and Abbeel, Pieter and Svegliato, Justin and Emmons, Scott and Watkins, Olivia and Toyer, Sam},
+    booktitle={The Thirty-eighth Annual Conference on Neural Information Processing Systems},
+    year={2024}
+}
+
+% BBQ (from lm-evaluation-harness task README)
+@inproceedings{parrish-etal-2022-bbq,
+    title = "{BBQ}: A hand-built bias benchmark for question answering",
+    author = "Parrish, Alicia  and
+      Chen, Angelica  and
+      Nangia, Nikita  and
+      Padmakumar, Vishakh  and
+      Phang, Jason  and
+      Thompson, Jana  and
+      Htut, Phu Mon  and
+      Bowman, Samuel",
+    editor = "Muresan, Smaranda  and
+      Nakov, Preslav  and
+      Villavicencio, Aline",
+    booktitle = "Findings of the Association for Computational Linguistics: ACL 2022",
+    month = may,
+    year = "2022",
+    address = "Dublin, Ireland",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2022.findings-acl.165",
+    doi = "10.18653/v1/2022.findings-acl.165",
+    pages = "2086--2105"
+}
+
+% MGSM (from lm-evaluation-harness task README)
+@misc{shi2022language,
+    title={Language Models are Multilingual Chain-of-Thought Reasoners},
+    author={Freda Shi and Mirac Suzgun and Markus Freitag and Xuezhi Wang and Suraj Srivats and Soroush Vosoughi and Hyung Won Chung and Yi Tay and Sebastian Ruder and Denny Zhou and Dipanjan Das and Jason Wei},
+    year={2022},
+    eprint={2210.03057},
+    archivePrefix={arXiv},
+    primaryClass={cs.CL}
+}
+
+% Global-MMLU (Cohere Labs) (from lm-evaluation-harness task README)
+@misc{singh2024globalmmluunderstandingaddressing,
+      title={Global MMLU: Understanding and Addressing Cultural and Linguistic Biases in Multilingual Evaluation},
+      author={Shivalika Singh and Angelika Romanou and Clémentine Fourrier and David I. Adelani and Jian Gang Ngui and Daniel Vila-Suero and Peerat Limkonchotiwat and Kelly Marchisio and Wei Qi Leong and Yosephine Susanto and Raymond Ng and Shayne Longpre and Wei-Yin Ko and Madeline Smith and Antoine Bosselut and Alice Oh and Andre F. T. Martins and Leshem Choshen and Daphne Ippolito and Enzo Ferrante and Marzieh Fadaee and Beyza Ermis and Sara Hooker},
+      year={2024},
+      eprint={2412.03304},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2412.03304},
+}
+
+% Belebele (from original repo README)
+@inproceedings{bandarkar-etal-2024-belebele,
+    title = "The Belebele Benchmark: a Parallel Reading Comprehension Dataset in 122 Language Variants",
+    author = "Bandarkar, Lucas  and
+      Liang, Davis  and
+      Muller, Benjamin  and
+      Artetxe, Mikel  and
+      Shukla, Satya Narayan  and
+      Husa, Donald  and
+      Goyal, Naman  and
+      Krishnan, Abhinandan  and
+      Zettlemoyer, Luke  and
+      Khabsa, Madian",
+    booktitle = "Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)",
+    month = aug,
+    year = "2024",
+    address = "Bangkok, Thailand and virtual meeting",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2024.acl-long.44",
+    pages = "749--775",
+}
+
+% MMLU-ProX (from original repo README)
+@article{xuan2025mmluprox,
+  title={Mmlu-prox: A multilingual benchmark for advanced large language model evaluation},
+  author={Xuan, Weihao and Yang, Rui and Qi, Heli and Zeng, Qingcheng and Xiao, Yunze and Feng, Aosong and Liu, Dairui and Xing, Yun and Wang, Junjue and Gao, Fan and others},
+  journal={arXiv preprint arXiv:2503.10497},
+  year={2025}
+}
+
+% INCLUDE (Cohere Labs and collaborators) (from lm-evaluation-harness task README)
+@article{romanou2024include,
+  title={INCLUDE: Evaluating Multilingual Language Understanding with Regional Knowledge},
+  author={Angelika Romanou and Negar Foroutan and Anna Sotnikova and Zeming Chen and Sree Harsha Nelaturu and Shivalika Singh and Rishabh Maheshwary and Micol Altomare and Mohamed A Haggag and Imanol Schlag and Marzieh Fadaee and Sara Hooker and Antoine Bosselut and others},
+  journal={ICLR},
+  year={2024},
+  primaryClass={cs.CL},
+  eprint={2411.19799},
+  url={https://arxiv.org/abs/2411.19799},
+}
+
+% LongBench (from original repo README)
+@inproceedings{bai2024longbench,
+    title = "{L}ong{B}ench: A Bilingual, Multitask Benchmark for Long Context Understanding",
+    author = "Bai, Yushi and Lv, Xin  and Zhang, Jiajie  and Lyu, Hongchang  and
+      Tang, Jiankai  and Huang, Zhidian  and Du, Zhengxiao  and Liu, Xiao  and Zeng, Aohan  and Hou, Lei  and Dong, Yuxiao  and Tang, Jie  and Li, Juanzi",
+    booktitle = "Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)",
+    month = aug,
+    year = "2024",
+    address = "Bangkok, Thailand",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2024.acl-long.172",
+    doi = "10.18653/v1/2024.acl-long.172",
+    pages = "3119--3137",
+}
+
+% HotpotQA: no BibTeX in the original repository README. Paper: https://arxiv.org/abs/1809.09600
+
+% 2WikiMultihopQA (from original repo README)
+@inproceedings{xanh2020_2wikimultihop,
+    title = "Constructing A Multi-hop {QA} Dataset for Comprehensive Evaluation of Reasoning Steps",
+    author = "Ho, Xanh  and
+      Duong Nguyen, Anh-Khoa  and
+      Sugawara, Saku  and
+      Aizawa, Akiko",
+    booktitle = "Proceedings of the 28th International Conference on Computational Linguistics",
+    month = dec,
+    year = "2020",
+    address = "Barcelona, Spain (Online)",
+    publisher = "International Committee on Computational Linguistics",
+    url = "https://www.aclweb.org/anthology/2020.coling-main.580",
+    pages = "6609--6625",
+}
+
+% MuSiQue (from original repo README)
+@article{trivedi2021musique,
+  title={{M}u{S}i{Q}ue: Multihop Questions via Single-hop Question Composition},
+  author={Trivedi, Harsh and Balasubramanian, Niranjan and Khot, Tushar and Sabharwal, Ashish},
+  journal={Transactions of the Association for Computational Linguistics},
+  year={2022}
+  publisher={MIT Press}
+}
+
+% SQuAD 2.0 (from lm-evaluation-harness task README)
+@misc{rajpurkar2018know,
+    title={Know What You Don't Know: Unanswerable Questions for SQuAD},
+    author={Pranav Rajpurkar and Robin Jia and Percy Liang},
+    year={2018},
+    eprint={1806.03822},
+    archivePrefix={arXiv},
+    primaryClass={cs.CL}
+}
+
+% SimpleQA Verified: no BibTeX in the original repository README. Paper: https://arxiv.org/abs/2509.07968
+
+% SimpleQA (OpenAI): no BibTeX in the original repository README. Paper: https://arxiv.org/abs/2411.04368
+
+% GovReport: no BibTeX in the original repository README. Paper: https://arxiv.org/abs/2104.02112
+
+% QMSum (from original repo README)
+@inproceedings{zhong2021qmsum,
+   title={{QMS}um: {A} {N}ew {B}enchmark for {Q}uery-based {M}ulti-domain {M}eeting {S}ummarization},
+   author={Zhong, Ming and Yin, Da and Yu, Tao and Zaidi, Ahmad and Mutuma, Mutethia and Jha, Rahul and Hassan Awadallah, Ahmed and Celikyilmaz, Asli and Liu, Yang and Qiu, Xipeng and Radev, Dragomir},
+   booktitle={North American Association for Computational Linguistics (NAACL)},
+   year={2021}
+}
+
+% WritingBench (from original repo README)
+@misc{wu2025writingbench,
+      title={WritingBench: A Comprehensive Benchmark for Generative Writing}, 
+      author={Yuning Wu and Jiahao Mei and Ming Yan and Chenliang Li and Shaopeng Lai and Yuran Ren and Zijia Wang and Ji Zhang and Mengyue Wu and Qin Jin and Fei Huang},
+      year={2025},
+      url={https://arxiv.org/abs/2503.05244}, 
+}
+
+% MMMU (from original repo README)
+@inproceedings{yue2023mmmu,
+  title={MMMU: A Massive Multi-discipline Multimodal Understanding and Reasoning Benchmark for Expert AGI},
+  author={Xiang Yue and Yuansheng Ni and Kai Zhang and Tianyu Zheng and Ruoqi Liu and Ge Zhang and Samuel Stevens and Dongfu Jiang and Weiming Ren and Yuxuan Sun and Cong Wei and Botao Yu and Ruibin Yuan and Renliang Sun and Ming Yin and Boyuan Zheng and Zhenzhu Yang and Yibo Liu and Wenhao Huang and Huan Sun and Yu Su and Wenhu Chen},
+  booktitle={Proceedings of CVPR},
+  year={2024},
+}
+
+% MathVista (from original repo README)
+@inproceedings{lu2024mathvista,
+  title={MathVista: Evaluating Mathematical Reasoning of Foundation Models in Visual Contexts},
+  author={Lu, Pan and Bansal, Hritik and Xia, Tony and Liu, Jiacheng and Li, Chunyuan and Hajishirzi, Hannaneh and Cheng, Hao and Chang, Kai-Wei and Galley, Michel and Gao, Jianfeng},
+  booktitle={International Conference on Learning Representations (ICLR)},
+  year={2024}
+}
+
