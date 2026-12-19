@@ -31,3 +31,13 @@ def test_full_tier_with_everything_runs_all_tasks():
     run, skipped = plan(RunConfig(raw), load_tasks())
     assert not skipped
     assert len(run) == len(load_tasks())
+
+
+def test_readme_task_table_matches_registry():
+    from llmbench.report import task_table
+
+    readme = (ROOT / "README.md").read_text()
+    start, end = "<!-- tasks:start -->", "<!-- tasks:end -->"
+    assert start in readme and end in readme
+    block = readme.split(start)[1].split(end)[0].strip()
+    assert block == task_table(load_tasks()).strip(), "README task table is stale: run scripts/update_readme.py"

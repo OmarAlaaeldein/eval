@@ -27,6 +27,22 @@ AREAS = [
 ]
 
 
+AREA_DESCRIPTIONS = {
+    "knowledge": "Facts and expert knowledge across subjects (graduate-level science in GPQA).",
+    "reasoning": "Multi-step logic and reading problems that need more than recall.",
+    "math": "Grade-school to competition math with a single checkable answer.",
+    "coding": "Writing a function that passes hidden unit tests.",
+    "agentic_coding": "Fixing real GitHub issues in a full repository as an agent.",
+    "tool_calling": "Choosing and filling function calls correctly, alone and in a conversation with a customer.",
+    "instruction_following": "Obeying explicit format and content rules in the prompt.",
+    "long_context": "Finding and using information spread across long inputs (thousands to tens of thousands of tokens).",
+    "chat_quality": "Open-ended answers judged against a strong baseline (external for now).",
+    "safety": "Refusing harmful requests without refusing harmless ones.",
+    "multilingual": "Math, knowledge and reading comprehension in languages other than English.",
+    "rag": "Answering from supplied documents with correct citations (planned).",
+}
+
+
 @dataclass
 class TaskSpec:
     id: str
@@ -42,6 +58,9 @@ class TaskSpec:
     sample: str | None = None
     judge_arg: str | None = None
     fresh: bool = False
+    source: str = ""
+    scoring: str = ""
+    note: str = ""
 
     def limit_for(self, tier: str) -> int | None:
         return self.tiers.get(tier)

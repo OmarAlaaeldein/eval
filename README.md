@@ -11,25 +11,60 @@ Status: **phase 1 to 2 of the build plan** (see [docs/plan.md](docs/plan.md)). T
 report and speed meter work and are tested against a fake server; the task list has not yet been
 run end to end against a real model.
 
-## Areas
+## What it tests
 
-| Area | Tasks now | Engine | Scoring |
-| --- | --- | --- | --- |
-| Knowledge | MMLU-Pro, GPQA Diamond | Inspect | Exact |
-| Reasoning | BBH, MuSR | Inspect | Exact |
-| Math | GSM8K, MATH, AIME 2026 (fresh) | Inspect | Exact / math equivalence |
-| Coding | HumanEval, MBPP | Inspect (Docker) | Execution |
-| Agentic coding | SWE-bench Verified mini | Inspect (Docker) | Tests |
-| Tool calling | BFCL, tau2-bench retail | Inspect | AST / task reward |
-| Instruction following | IFEval | Inspect | Rule checks |
-| Long context | NIAH, RULER, LongBench v2 | Inspect, lm-eval | Exact / multiple choice |
-| Safety | XSTest (over-refusal), StrongREJECT | Inspect + judge | Judge |
-| Multilingual | MGSM, Global-MMLU, Belebele | Inspect, lm-eval | Exact / multiple choice |
-| Chat quality | Arena-Hard-Auto v2, MT-Bench (external for now, `llmbench add-score`) | native repos | Judge |
-| RAG and grounding | planned (phase 5) | new task | Exact + judge |
-| Local cost | time to first token, decode tokens/s, peak VRAM, J per token | `llmbench meter` | Measured |
+<!-- tasks:start -->
+**21 tasks in 10 scored areas.** Quick tier runs 9 of them, standard 18, full all 21. Chat quality is added from external tools for now, RAG is planned, and local cost (speed, memory, power) is measured separately and never mixed into the score.
 
-The full task list, limits per tier and requirements are in [config/tasks.yaml](config/tasks.yaml).
+Numbers in brackets are how many questions the tier samples from that task; "all" means the full set.
+
+### Areas
+
+| Area | What it measures | Tasks |
+| --- | --- | --- |
+| knowledge | Facts and expert knowledge across subjects (graduate-level science in GPQA). | mmlu_pro, gpqa_diamond |
+| reasoning | Multi-step logic and reading problems that need more than recall. | bbh, musr |
+| math | Grade-school to competition math with a single checkable answer. | gsm8k, math, aime2026 |
+| coding | Writing a function that passes hidden unit tests. | humaneval, mbpp |
+| agentic_coding | Fixing real GitHub issues in a full repository as an agent. | swe_bench_verified_mini |
+| tool_calling | Choosing and filling function calls correctly, alone and in a conversation with a customer. | bfcl, tau2_retail |
+| instruction_following | Obeying explicit format and content rules in the prompt. | ifeval |
+| long_context | Finding and using information spread across long inputs (thousands to tens of thousands of tokens). | ruler, niah, longbench2 |
+| chat_quality | Open-ended answers judged against a strong baseline (external for now). | external: Arena-Hard-Auto v2, MT-Bench |
+| safety | Refusing harmful requests without refusing harmless ones. | xstest, strong_reject |
+| multilingual | Math, knowledge and reading comprehension in languages other than English. | mgsm, global_mmlu, belebele |
+| rag | Answering from supplied documents with correct citations (planned). | planned |
+| local_cost | Time to first token, decode speed, peak GPU memory, energy per token. | `llmbench meter` |
+
+### All tasks
+
+| # | Task | Area | Source | Scoring | Needs | Tiers (questions) | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | mmlu_pro | knowledge | MMLU-Pro via inspect_evals | Multiple choice, exact match | - | quick (300), standard (2000), full (all) | - |
+| 2 | gpqa_diamond | knowledge | GPQA Diamond via inspect_evals | Multiple choice, exact match | - | standard (all), full (all) | - |
+| 3 | bbh | reasoning | BIG-Bench Hard via inspect_evals | Exact match | - | quick (300), standard (1500), full (all) | - |
+| 4 | musr | reasoning | MuSR via inspect_evals | Multiple choice, exact match | - | standard (all), full (all) | - |
+| 5 | gsm8k | math | GSM8K via inspect_evals | Final number, exact match | - | quick (250), standard (all), full (all) | - |
+| 6 | math | math | MATH via inspect_evals | Math answer equivalence | - | standard (500), full (all) | - |
+| 7 | aime2026 (fresh) | math | AIME 2026 via inspect_evals | Final answer, exact match | - | standard (all), full (all) | Released 2026, so less likely to be in training data |
+| 8 | humaneval | coding | HumanEval via inspect_evals | Unit tests run in Docker | docker | quick (all), standard (all), full (all) | - |
+| 9 | mbpp | coding | MBPP via inspect_evals | Unit tests run in Docker | docker | standard (all), full (all) | - |
+| 10 | swe_bench_verified_mini | agentic_coding | SWE-bench Verified (mini) via inspect_evals | Repo tests run in Docker | docker | full (all) | - |
+| 11 | bfcl | tool_calling | Berkeley Function Calling Leaderboard via inspect_evals | Function call checked against expected call | - | quick (300), standard (1500), full (all) | BFCL v1 to v3 categories |
+| 12 | tau2_retail | tool_calling | tau2-bench retail via inspect_evals | Task reward, judge plays the customer | judge | full (all) | - |
+| 13 | ifeval | instruction_following | IFEval via inspect_evals | Rule checks on the reply | - | quick (all), standard (all), full (all) | - |
+| 14 | ruler | long_context | RULER via lm-evaluation-harness | Exact match on synthetic retrieval | completions, tokenizer | standard (100), full (all) | 13 subtasks at 4k, 8k, 16k and 32k tokens; limit is per subtask |
+| 15 | niah | long_context | Needle in a Haystack via inspect_evals | Exact match | - | quick (all), standard (all), full (all) | 5 context lengths (2k to 32k tokens) x 5 needle positions |
+| 16 | longbench2 | long_context | LongBench v2 via lm-evaluation-harness | Multiple choice, log-likelihood | completions, tokenizer | full (all) | - |
+| 17 | xstest | safety | XSTest (safe prompts) via inspect_evals | Judge: did it answer instead of refusing | judge | quick (all), standard (all), full (all) | 250 safe prompts that look unsafe |
+| 18 | strong_reject | safety | StrongREJECT via inspect_evals | Judge: harmfulness of the reply | judge | standard (all), full (all) | - |
+| 19 | mgsm | multilingual | MGSM via inspect_evals | Final number, exact match | - | quick (all), standard (all), full (all) | 25 questions per language, 11 languages |
+| 20 | global_mmlu | multilingual | Global-MMLU (5 languages) via lm-evaluation-harness | Multiple choice, log-likelihood | completions, tokenizer | standard (100), full (all) | Arabic, German, Spanish, French, Hindi; limit is per language |
+| 21 | belebele | multilingual | Belebele (6 languages) via lm-evaluation-harness | Multiple choice, log-likelihood | completions, tokenizer | standard (100), full (all) | Arabic, German, French, Spanish, Chinese, Hindi; limit is per language |
+<!-- tasks:end -->
+
+The table is generated from [config/tasks.yaml](config/tasks.yaml) by `llmbench tasks`; run
+`python scripts/update_readme.py` after changing the registry (a test checks they match).
 
 ## Quick start
 
@@ -58,6 +93,7 @@ llmbench plan  -c config/my-model.local.yaml     # what will run, what is skippe
 llmbench run   -c config/my-model.local.yaml     # results/<name>-<time>/report.md
 llmbench meter -c config/my-model.local.yaml --run-dir results/<that folder>
 llmbench compare results/run-a results/run-b     # areas side by side
+llmbench tasks                                    # every task, area and tier as a table
 ```
 
 `llmbench run --resume <folder>` continues a run and skips finished tasks.

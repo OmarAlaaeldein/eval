@@ -56,12 +56,18 @@ def run_lmeval(spec: TaskSpec, cfg: RunConfig, out_dir: Path) -> dict[str, Any]:
     for t in tasks:
         r = results.get(t, {})
         for k in keys:
+            metric, _, flt = k.partition(",")
             if k in r and isinstance(r[k], (int, float)):
                 values.append(float(r[k]))
-                metric, _, flt = k.partition(",")
                 se = r.get(f"{metric}_stderr,{flt}")
                 if isinstance(se, (int, float)):
                     stderrs.append(float(se))
+            else:
+                # Group tasks (e.g. RULER) may report some metrics only on their subtasks.
+                sub = [float(v[k]) for name, v in results.items()
+                       if name != t and isinstance(v.get(k), (int, float))]
+                if sub:
+                    values.append(mean(sub))
         # per-sample values, when the metric is a plain per-sample field
         base_metric = keys[0].partition(",")[0]
         for s in out.get("samples", {}).get(t, []):

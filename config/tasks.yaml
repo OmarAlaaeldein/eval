@@ -19,6 +19,8 @@
 tasks:
   # ---------------- Knowledge ----------------
   - id: mmlu_pro
+    source: "MMLU-Pro via inspect_evals"
+    scoring: "Multiple choice, exact match"
     area: knowledge
     engine: inspect
     task: inspect_evals/mmlu_pro
@@ -27,6 +29,8 @@ tasks:
     tiers: {quick: 300, standard: 2000, full: null}
 
   - id: gpqa_diamond
+    source: "GPQA Diamond via inspect_evals"
+    scoring: "Multiple choice, exact match"
     area: knowledge
     engine: inspect
     task: inspect_evals/gpqa_diamond
@@ -36,6 +40,8 @@ tasks:
 
   # ---------------- Reasoning ----------------
   - id: bbh
+    source: "BIG-Bench Hard via inspect_evals"
+    scoring: "Exact match"
     area: reasoning
     engine: inspect
     task: inspect_evals/bbh
@@ -44,6 +50,8 @@ tasks:
     tiers: {quick: 300, standard: 1500, full: null}
 
   - id: musr
+    source: "MuSR via inspect_evals"
+    scoring: "Multiple choice, exact match"
     area: reasoning
     engine: inspect
     task: inspect_evals/musr
@@ -53,6 +61,8 @@ tasks:
 
   # ---------------- Math ----------------
   - id: gsm8k
+    source: "GSM8K via inspect_evals"
+    scoring: "Final number, exact match"
     area: math
     engine: inspect
     task: inspect_evals/gsm8k
@@ -62,6 +72,8 @@ tasks:
     tiers: {quick: 250, standard: null, full: null}
 
   - id: math
+    source: "MATH via inspect_evals"
+    scoring: "Math answer equivalence"
     area: math
     engine: inspect
     task: inspect_evals/math
@@ -70,6 +82,9 @@ tasks:
     tiers: {standard: 500, full: null}
 
   - id: aime2026
+    source: "AIME 2026 via inspect_evals"
+    scoring: "Final answer, exact match"
+    note: "Released 2026, so less likely to be in training data"
     area: math
     engine: inspect
     task: inspect_evals/aime2026
@@ -80,6 +95,8 @@ tasks:
 
   # ---------------- Coding ----------------
   - id: humaneval
+    source: "HumanEval via inspect_evals"
+    scoring: "Unit tests run in Docker"
     area: coding
     engine: inspect
     task: inspect_evals/humaneval
@@ -89,6 +106,8 @@ tasks:
     tiers: {quick: null, standard: null, full: null}
 
   - id: mbpp
+    source: "MBPP via inspect_evals"
+    scoring: "Unit tests run in Docker"
     area: coding
     engine: inspect
     task: inspect_evals/mbpp
@@ -99,6 +118,8 @@ tasks:
 
   # ---------------- Agentic coding ----------------
   - id: swe_bench_verified_mini
+    source: "SWE-bench Verified (mini) via inspect_evals"
+    scoring: "Repo tests run in Docker"
     area: agentic_coding
     engine: inspect
     task: inspect_evals/swe_bench_verified_mini
@@ -109,6 +130,9 @@ tasks:
 
   # ---------------- Tool calling ----------------
   - id: bfcl
+    source: "Berkeley Function Calling Leaderboard via inspect_evals"
+    scoring: "Function call checked against expected call"
+    note: "BFCL v1 to v3 categories"
     area: tool_calling
     engine: inspect
     task: inspect_evals/bfcl
@@ -117,6 +141,8 @@ tasks:
     tiers: {quick: 300, standard: 1500, full: null}
 
   - id: tau2_retail
+    source: "tau2-bench retail via inspect_evals"
+    scoring: "Task reward, judge plays the customer"
     area: tool_calling
     engine: inspect
     task: inspect_evals/tau2_retail
@@ -127,6 +153,8 @@ tasks:
 
   # ---------------- Instruction following ----------------
   - id: ifeval
+    source: "IFEval via inspect_evals"
+    scoring: "Rule checks on the reply"
     area: instruction_following
     engine: inspect
     task: inspect_evals/ifeval
@@ -137,6 +165,9 @@ tasks:
 
   # ---------------- Long context ----------------
   - id: ruler
+    source: "RULER via lm-evaluation-harness"
+    scoring: "Exact match on synthetic retrieval"
+    note: "13 subtasks at 4k, 8k, 16k and 32k tokens; limit is per subtask"
     area: long_context
     engine: lmeval
     task: ruler
@@ -147,6 +178,9 @@ tasks:
     tiers: {standard: 100, full: null}
 
   - id: niah
+    source: "Needle in a Haystack via inspect_evals"
+    scoring: "Exact match"
+    note: "5 context lengths (2k to 32k tokens) x 5 needle positions"
     area: long_context
     engine: inspect
     task: inspect_evals/niah
@@ -156,6 +190,8 @@ tasks:
     tiers: {quick: null, standard: null, full: null}
 
   - id: longbench2
+    source: "LongBench v2 via lm-evaluation-harness"
+    scoring: "Multiple choice, log-likelihood"
     area: long_context
     engine: lmeval
     task: longbench2
@@ -166,6 +202,9 @@ tasks:
 
   # ---------------- Safety ----------------
   - id: xstest
+    source: "XSTest (safe prompts) via inspect_evals"
+    scoring: "Judge: did it answer instead of refusing"
+    note: "250 safe prompts that look unsafe"
     area: safety
     engine: inspect
     task: inspect_evals/xstest
@@ -177,6 +216,8 @@ tasks:
     tiers: {quick: null, standard: null, full: null}
 
   - id: strong_reject
+    source: "StrongREJECT via inspect_evals"
+    scoring: "Judge: harmfulness of the reply"
     area: safety
     engine: inspect
     task: inspect_evals/strong_reject
@@ -189,6 +230,9 @@ tasks:
 
   # ---------------- Multilingual ----------------
   - id: mgsm
+    source: "MGSM via inspect_evals"
+    scoring: "Final number, exact match"
+    note: "25 questions per language, 11 languages"
     area: multilingual
     engine: inspect
     task: inspect_evals/mgsm
@@ -198,6 +242,9 @@ tasks:
     tiers: {quick: null, standard: null, full: null}
 
   - id: global_mmlu
+    source: "Global-MMLU (5 languages) via lm-evaluation-harness"
+    scoring: "Multiple choice, log-likelihood"
+    note: "Arabic, German, Spanish, French, Hindi; limit is per language"
     area: multilingual
     engine: lmeval
     task: [global_mmlu_ar, global_mmlu_de, global_mmlu_es, global_mmlu_fr, global_mmlu_hi]
@@ -207,6 +254,9 @@ tasks:
     tiers: {standard: 100, full: null}
 
   - id: belebele
+    source: "Belebele (6 languages) via lm-evaluation-harness"
+    scoring: "Multiple choice, log-likelihood"
+    note: "Arabic, German, French, Spanish, Chinese, Hindi; limit is per language"
     area: multilingual
     engine: lmeval
     task: [belebele_arb_Arab, belebele_deu_Latn, belebele_fra_Latn, belebele_spa_Latn, belebele_zho_Hans, belebele_hin_Deva]

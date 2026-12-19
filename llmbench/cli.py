@@ -115,6 +115,13 @@ def cmd_smoke(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_tasks(args: argparse.Namespace) -> int:
+    from .report import task_table
+
+    print(task_table(load_tasks(args.tasks)), end="")
+    return 0
+
+
 def cmd_score(args: argparse.Namespace) -> int:
     s = score_run(Path(args.run_dir))
     print((Path(args.run_dir) / "report.md").read_text())
@@ -152,6 +159,8 @@ def main(argv: list[str] | None = None) -> int:
     sp = sub.add_parser("meter", help="measure speed, memory and power"); with_config(sp)
     sp.add_argument("--run-dir"); sp.add_argument("--repeats", type=int, default=3)
     sp.add_argument("--max-tokens", type=int, default=256); sp.set_defaults(f=cmd_meter)
+    sp = sub.add_parser("tasks", help="print every task and area as a Markdown table")
+    sp.add_argument("--tasks", default=str(DEFAULT_TASKS)); sp.set_defaults(f=cmd_tasks)
     sp = sub.add_parser("score", help="rescore a run folder"); sp.add_argument("run_dir"); sp.set_defaults(f=cmd_score)
     sp = sub.add_parser("compare", help="compare runs by area"); sp.add_argument("run_dirs", nargs="+"); sp.set_defaults(f=cmd_compare)
     sp = sub.add_parser("add-score", help="add an external score to a run")

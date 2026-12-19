@@ -101,3 +101,58 @@ def compare(run_dirs: list[Path]) -> str:
     for a in areas:
         rows.append(f"| {a} | " + " | ".join(_fmt(s["areas"].get(a, {}).get("score")) for _, s in runs) + " |")
     return "\n".join(rows) + "\n"
+
+
+def task_table(specs: list) -> str:
+    """Markdown summary of the task registry: counts, areas and every task."""
+    from .config import AREA_DESCRIPTIONS, AREAS
+
+    by_area: dict[str, list] = {}
+    for s in specs:
+        by_area.setdefault(s.area, []).append(s)
+    tiers = ("quick", "standard", "full")
+    counts = {t: sum(1 for s in specs if s.in_tier(t)) for t in tiers}
+
+    def tier_cell(s) -> str:
+        parts = []
+        for t in tiers:
+            if s.in_tier(t):
+                lim = s.limit_for(t)
+                parts.append(f"{t} ({lim if lim is not None else 'all'})")
+        return ", ".join(parts)
+
+    lines = [
+        f"**{len(specs)} tasks in {len(by_area)} scored areas.** "
+        f"Quick tier runs {counts['quick']} of them, standard {counts['standard']}, full all {counts['full']}. "
+        "Chat quality is added from external tools for now, RAG is planned, and local cost "
+        "(speed, memory, power) is measured separately and never mixed into the score.",
+        "",
+        "Numbers in brackets are how many questions the tier samples from that task; \"all\" means the full set.",
+        "",
+        "### Areas",
+        "",
+        "| Area | What it measures | Tasks |",
+        "| --- | --- | --- |",
+    ]
+    for area in AREAS:
+        names = ", ".join(s.id for s in by_area.get(area, [])) or {
+            "chat_quality": "external: Arena-Hard-Auto v2, MT-Bench",
+            "rag": "planned",
+        }.get(area, "-")
+        lines.append(f"| {area} | {AREA_DESCRIPTIONS[area]} | {names} |")
+    lines += [
+        "| local_cost | Time to first token, decode speed, peak GPU memory, energy per token. | `llmbench meter` |",
+        "",
+        "### All tasks",
+        "",
+        "| # | Task | Area | Source | Scoring | Needs | Tiers (questions) | Notes |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    n = 0
+    for area in AREAS:
+        for s in by_area.get(area, []):
+            n += 1
+            needs = ", ".join(s.requires) or "-"
+            fresh = " (fresh)" if s.fresh else ""
+            lines.append(f"| {n} | {s.id}{fresh} | {area} | {s.source} | {s.scoring} | {needs} | {tier_cell(s)} | {s.note or '-'} |")
+    return "\n".join(lines) + "\n"
