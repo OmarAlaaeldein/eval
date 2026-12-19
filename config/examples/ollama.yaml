@@ -46,7 +46,16 @@ judge:
   model: ""                  # e.g. Qwen/Qwen3-32B
   api_key: local
 
-# Skip tasks that need these (docker | judge | completions | tokenizer | vision)
+# Optional extras, off by default. Tasks that need something you haven't enabled are skipped
+# with a one-line note, never an error.
+#   docker      run code and agent tasks in Docker sandboxes (needs Docker running)
+#   local_code  run the code tasks that allow it (HumanEval, CFDCodeBench, game dev coding)
+#               directly on this machine in a temp folder. This executes model-written code
+#               on your computer with your user's permissions. Only use it on a machine you
+#               don't mind the model's code running on.
+enable: []
+
+# Skip tasks that need these even if available (docker | judge | completions | tokenizer | vision)
 skip_requirements: []
 # Run only these task ids (empty = all tasks in the tier)
 only: []

@@ -28,13 +28,15 @@ def _versions() -> dict[str, str]:
 
 def cmd_plan(args: argparse.Namespace) -> int:
     cfg = load_run_config(args.config)
-    run, skipped = plan(cfg, load_tasks(args.tasks))
-    print(f"Tier {cfg.tier}: {len(run)} tasks to run")
+    tier = args.tier or cfg.tier
+    run, skipped = plan(cfg, load_tasks(args.tasks), tier)
+    print(f"Tier {tier}: {len(run)} tasks to run")
     for s in run:
-        lim = s.limit_for(cfg.tier)
-        print(f"  {s.area:22} {s.id:26} {s.engine:8} limit={lim if lim is not None else 'all'}")
+        lim = s.limit_for(tier)
+        local = "  (runs code on this machine)" if cfg.runs_locally(s) else ""
+        print(f"  {s.area:22} {s.id:26} {s.engine:8} limit={lim if lim is not None else 'all'}{local}")
     if skipped:
-        print(f"{len(skipped)} skipped")
+        print(f"{len(skipped)} skipped (optional extras):")
         for s, why in skipped:
             print(f"  {s.id:26} {why}")
     return 0
@@ -51,6 +53,8 @@ def cmd_run(args: argparse.Namespace) -> int:
     from .runners import run_inspect, run_lmeval
 
     cfg = load_run_config(args.config)
+    if args.tier:
+        cfg.raw.setdefault("run", {})["tier"] = args.tier
     run, skipped = plan(cfg, load_tasks(args.tasks))
     manifest = None
     if args.manifest:
@@ -65,8 +69,9 @@ def cmd_run(args: argparse.Namespace) -> int:
         for s in _lt(args.tasks):
             if s.id not in wanted:
                 continue
-            missing = [r for r in s.requires if r not in have]
-            (skipped.append((s, "needs " + ", ".join(missing))) if missing else run.append(s))
+            from .config import hint, requirement_met
+            missing = [r for r in s.requires if not requirement_met(r, have, s)]
+            (skipped.append((s, "; ".join(hint(r, s) for r in missing))) if missing else run.append(s))
     run_dir = Path(args.resume) if args.resume else _new_run_dir(cfg)
     (run_dir / "raw").mkdir(parents=True, exist_ok=True)
     if manifest is not None:
@@ -78,7 +83,12 @@ def cmd_run(args: argparse.Namespace) -> int:
         "skipped": {s.id: why for s, why in skipped},
     }
     (run_dir / "run.json").write_text(json.dumps(meta, indent=2))
-    print(f"Results go to {run_dir}")
+    print(f"Tier {cfg.tier}: running {len(run)} tasks. Results go to {run_dir}")
+    for s, why in skipped:
+        print(f"[skip] {s.id}: {why}")
+    for s in run:
+        if cfg.runs_locally(s):
+            print(f"[warn] {s.id} runs model-written code directly on this machine (enable: local_code)")
 
     for s in run:
         out_file = run_dir / "raw" / f"{s.id}.json"
@@ -229,6 +239,7 @@ def main(argv: list[str] | None = None) -> int:
     def with_config(sp: argparse.ArgumentParser) -> None:
         sp.add_argument("-c", "--config", default="config/default.yaml")
         sp.add_argument("--tasks", default=str(DEFAULT_TASKS))
+        sp.add_argument("--tier", help="override the config's tier: offline | quick | standard | full")
 
     sp = sub.add_parser("plan", help="list the tasks a config would run"); with_config(sp); sp.set_defaults(f=cmd_plan)
     sp = sub.add_parser("run", help="run the benchmark"); with_config(sp)

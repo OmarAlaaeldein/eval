@@ -8,8 +8,11 @@
 #          lmeval:  "<metric>,<filter>" as lm-eval prints it (e.g. "acc,none")
 # chance:  score of random guessing, 0-100. Used to rescale so chance = 0.
 # tiers:   which tiers include the task. limit: samples per tier (null = all).
+#          offline = built-in tasks whose data ships with this repo (no downloads).
 # requires: things the run needs besides the model endpoint.
-#   docker      code and agent sandboxes
+#   docker      code and agent sandboxes (opt-in: enable: [docker]); tasks with local_ok can
+#               instead run their code on this machine with enable: [local_code]
+#   pkg:<name>  an optional Python package that must be importable
 #   judge       the judge model in config/default.yaml
 #   completions an endpoint that returns log-probabilities (/v1/completions),
 #               e.g. vLLM or llama.cpp server. Ollama and LM Studio chat
@@ -151,6 +154,8 @@ tasks:
     metric: accuracy
     chance: 0
     requires: [docker]
+    local_ok: true
+    sandbox_arg: sandbox
     tiers: {quick: null, standard: null, full: null}
 
   - id: mbpp
@@ -280,6 +285,7 @@ tasks:
     metric: final_acc
     sample: "key:prompt_level_strict"   # per-sample value used for intervals
     chance: 0
+    requires: ["pkg:instruction_following_eval"]
     tiers: {quick: null, standard: null, full: null}
 
   # ---------------- Long context ----------------
@@ -514,7 +520,7 @@ tasks:
     metric: accuracy
     fresh: true
     chance: 0
-    tiers: {quick: null, standard: null, full: null}
+    tiers: {offline: null, quick: null, standard: null, full: null}
 
   # ---------------- Simulation (CFD) ----------------
   - id: cfdquery
@@ -527,7 +533,7 @@ tasks:
     task: "llmbench:cfdquery"
     metric: accuracy
     chance: 25
-    tiers: {quick: null, standard: null, full: null}
+    tiers: {offline: null, quick: null, standard: null, full: null}
 
   - id: cfdcodebench
     source_url: "https://github.com/NLR-Theseus/cfdllmbench"
@@ -540,6 +546,8 @@ tasks:
     metric: mean
     chance: 0
     requires: [docker]
+    local_ok: true
+    sandbox_arg: sandbox
     tiers: {standard: null, full: null}
 
   # ---------------- Game development ----------------
@@ -555,7 +563,7 @@ tasks:
     metric: accuracy
     fresh: true
     chance: 0
-    tiers: {quick: 40, standard: null, full: null}
+    tiers: {offline: null, quick: 40, standard: null, full: null}
 
   - id: gamedev_code
     source_url: "llmbench/tasks/gamedev_code.py"
@@ -570,6 +578,8 @@ tasks:
     fresh: true
     chance: 0
     requires: [docker]
+    local_ok: true
+    sandbox_arg: sandbox
     tiers: {standard: null, full: null}
 
   # ---------------- Vision (models that take images) ----------------

@@ -48,6 +48,9 @@ def run_inspect(spec: TaskSpec, cfg: RunConfig, out_dir: Path, task_override: An
     task_args = dict(spec.args)
     if spec.judge_arg and judge:
         task_args[spec.judge_arg] = judge
+    if cfg.runs_locally(spec):
+        # opt-in: the task's code runs directly on this machine in a temp dir, not in Docker
+        task_args[spec.sandbox_arg or "sandbox"] = "local"
 
     ep = cfg.endpoint
     task_obj: Any = task_override

@@ -11,6 +11,54 @@ Status: **phase 1 to 2 of the build plan** (see [docs/plan.md](docs/plan.md)). T
 report and speed meter work and are tested against a fake server; the task list has not yet been
 run end to end against a real model.
 
+## Quick start
+
+You need Python 3.10+ and a model server. Nothing else: no Docker, no judge model, no game engine.
+
+```bash
+pip install -e .
+ollama pull llama3.1:8b                              # or start vLLM, llama.cpp, LM Studio...
+cp config/examples/ollama.yaml config/my-model.local.yaml   # edit endpoint and model name
+llmbench run -c config/my-model.local.yaml           # report in results/<name>-<time>/report.md
+```
+
+- `llmbench run --tier offline` runs only the three tasks whose data ships with this repo (no
+  downloads): a quick way to check that your server answers and scoring works.
+- The default `quick` tier downloads its datasets from Hugging Face on first use.
+- Tasks that need something you haven't set up are skipped with a one-line note, never an error.
+  `llmbench plan -c <config>` lists what will run and why anything is skipped.
+
+Other commands: `llmbench meter` (speed and memory), `llmbench compare` (runs side by side),
+`llmbench tasks` (every task), `llmbench sample` (weighted sample by class, below).
+
+## Tiers
+
+- **offline**: structured_output, gamedev_logic and cfdquery. Data ships with the repo.
+- **quick**: about one task per area, sampled. Without extras it runs 10 tasks.
+- **standard**: most tasks with larger samples.
+- **full**: everything.
+
+## Optional extras
+
+Off by default. Turn them on in your config; tasks that need them are skipped until you do.
+
+| Extra | How to turn it on | Unlocks |
+| --- | --- | --- |
+| Docker | `enable: [docker]` with Docker running | HumanEval, MBPP, DS-1000, BigCodeBench, CFDCodeBench, game dev coding, SWE-bench mini, AgentBench OS |
+| Run code without Docker | `enable: [local_code]` | HumanEval, CFDCodeBench and game dev coding only |
+| Judge model | fill in `judge:` with a second model's endpoint | Humanity's Last Exam, XSTest, StrongREJECT, SimpleQA, WritingBench, tau2-bench |
+| Log-probabilities | `supports_completions: true` and `tokenizer:` (vLLM or llama.cpp) | Global-MMLU, Belebele, INCLUDE, RULER, LongBench v2 |
+| Tokenizer only | `tokenizer:` set to the model's Hugging Face name | LongBench QA and summarization |
+| Images | `supports_vision: true` | MMMU, MathVista |
+| IFEval checker | `pip install git+https://github.com/josejg/instruction_following_eval` | IFEval |
+| SWE-bench extras | `pip install -e ".[agents]"` | SWE-bench mini (with Docker) |
+| Godot | see [docs/gamedevbench.md](docs/gamedevbench.md) | GameDevBench, run outside llmbench |
+
+**About `local_code`:** it runs code written by the model directly on your computer, in a temporary
+folder, with your user's permissions and no sandbox. A model can write code that deletes files or
+reads your data. Use it only on a machine or account where that risk is acceptable; Docker is the
+safe way to run code tasks. Agent tasks (SWE-bench, AgentBench OS) never run this way.
+
 ## Credits
 
 This repo is a runner and aggregator over other people's work. Every task except the three original ones
@@ -82,7 +130,7 @@ Numbers in brackets are how many questions the tier samples from that task; "all
 | 18 | tau2_retail | tool_calling | [tau2-bench retail via inspect_evals](https://github.com/sierra-research/tau2-bench) | Task reward, judge plays the customer | judge | full (all) | - |
 | 19 | tau2_airline | tool_calling | [tau2-bench airline via inspect_evals](https://github.com/sierra-research/tau2-bench) | Task reward, judge plays the customer | judge | full (all) | - |
 | 20 | tau2_telecom | tool_calling | [tau2-bench telecom via inspect_evals](https://github.com/sierra-research/tau2-bench) | Task reward, judge plays the customer | judge | full (all) | - |
-| 21 | ifeval | instruction_following | [IFEval via inspect_evals](https://arxiv.org/abs/2311.07911) | Rule checks on the reply | - | quick (all), standard (all), full (all) | - |
+| 21 | ifeval | instruction_following | [IFEval via inspect_evals](https://arxiv.org/abs/2311.07911) | Rule checks on the reply | pkg:instruction_following_eval | quick (all), standard (all), full (all) | - |
 | 22 | ruler | long_context | [RULER via lm-evaluation-harness](https://github.com/NVIDIA/RULER) | Exact match on synthetic retrieval | completions, tokenizer | standard (100), full (all) | 13 subtasks at 4k, 8k, 16k and 32k tokens; limit is per subtask |
 | 23 | niah | long_context | [Needle in a Haystack via inspect_evals](https://github.com/gkamradt/LLMTest_NeedleInAHaystack) | Exact match | - | quick (all), standard (all), full (all) | 5 context lengths (2k to 32k tokens) x 5 needle positions |
 | 24 | longbench2 | long_context | [LongBench v2 via lm-evaluation-harness](https://github.com/THUDM/LongBench) | Multiple choice, log-likelihood | completions, tokenizer | full (all) | - |
@@ -110,38 +158,6 @@ Numbers in brackets are how many questions the tier samples from that task; "all
 
 The table is generated from [config/tasks.yaml](config/tasks.yaml) by `llmbench tasks`; run
 `python scripts/update_readme.py` after changing the registry (a test checks they match).
-
-## Quick start
-
-```bash
-git clone <this repo> && cd local-llm-eval
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"          # add ",agents" for SWE-bench
-# IFEval's checker is not on PyPI; install it from its repo:
-pip install git+https://github.com/josejg/instruction_following_eval
-```
-
-Start your model server, for example one of:
-
-```bash
-ollama serve && ollama pull llama3.1:8b                         # http://localhost:11434/v1
-vllm serve meta-llama/Llama-3.1-8B-Instruct --max-model-len 32768  # http://localhost:8000/v1
-llama-server -m model.gguf -c 32768 --port 8080                  # http://localhost:8080/v1
-```
-
-Copy a config and edit the endpoint, model name and setup fields:
-
-```bash
-cp config/examples/ollama.yaml config/my-model.local.yaml
-llmbench smoke -c config/my-model.local.yaml     # 5 offline questions: checks the endpoint
-llmbench plan  -c config/my-model.local.yaml     # what will run, what is skipped and why
-llmbench run   -c config/my-model.local.yaml     # results/<name>-<time>/report.md
-llmbench meter -c config/my-model.local.yaml --run-dir results/<that folder>
-llmbench compare results/run-a results/run-b     # areas side by side
-llmbench tasks                                    # every task, area and tier as a table
-```
-
-`llmbench run --resume <folder>` continues a run and skips finished tasks.
 
 ## Weighted sampling by class
 
@@ -194,27 +210,6 @@ llmbench run -c config/my-model.local.yaml --manifest results/manifest.json
 
 Build the index with the same task arguments you run with (they come from `config/tasks.yaml`), so the
 question ids in the manifest match what the runners load.
-
-## Tiers
-
-- **quick**: one task per area, sampled, no judge or Docker-heavy agents. For fast comparisons.
-- **standard**: most tasks, larger samples, adds judge tasks and lm-eval tasks when available.
-- **full**: everything, including SWE-bench and tau2-bench.
-
-## What a task needs
-
-Tasks list their needs in `requires`. `llmbench plan` skips a task whose needs the config can't meet.
-
-- `docker`: code and agent sandboxes (HumanEval, MBPP, SWE-bench). Install Docker, or add `docker` to
-  `skip_requirements`.
-- `judge`: a second model in the `judge` block (XSTest, StrongREJECT, tau2's simulated customer). Use a
-  strong model from a different family than the one under test.
-- `completions` and `tokenizer`: lm-eval log-likelihood and RULER tasks need `/v1/completions` with
-  log-probabilities (vLLM, llama.cpp server) and a Hugging Face tokenizer name. Ollama and LM Studio chat
-  endpoints don't provide this, so those tasks are skipped there.
-- `vision`: set `endpoint.supports_vision: true` for models that take images (MMMU, MathVista).
-
-Datasets download from Hugging Face on first use, so the first run needs internet access.
 
 ## Scoring
 

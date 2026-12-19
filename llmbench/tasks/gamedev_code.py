@@ -17,7 +17,7 @@ from inspect_ai import Task, task
 from inspect_ai.dataset import MemoryDataset, Sample
 from inspect_ai.scorer import CORRECT, INCORRECT, Score, Target, accuracy, scorer, stderr
 from inspect_ai.solver import TaskState, generate, system_message
-from inspect_ai.util import sandbox
+from inspect_ai.util import sandbox as get_sandbox
 
 from ._common import SANDBOX, extract_code
 
@@ -260,7 +260,7 @@ print(json.dumps({{"passed": passed, "total": len(tests)}}))
 def hidden_tests_scorer(timeout: int = 60):
     async def score(state: TaskState, target: Target) -> Score:
         code = extract_code(state.output.completion)
-        sb = sandbox()
+        sb = get_sandbox()
         await sb.write_file("solution.py", code)
         await sb.write_file("tests.json", json.dumps(state.metadata["tests"]))
         await sb.write_file("run_tests.py", RUNNER.format(name=state.metadata["name"]))
@@ -287,9 +287,10 @@ Return only the complete Python code for the function (standard library only), i
 
 
 @task
-def gamedev_code(seed: int = 2027) -> Task:
+def gamedev_code(seed: int = 2027, sandbox: str = "docker") -> Task:
+    """sandbox="local" runs the model's code directly on this machine (opt-in, see README)."""
     samples = [Sample(id=f"gdc-{p['name']}", input=PROMPT.format(sig=p["sig"], doc=p["doc"]), target=p["name"],
                       metadata={"name": p["name"], "tests": p["tests"]})
                for p in build_tests(seed)]
     return Task(dataset=MemoryDataset(samples), solver=[system_message("You write correct, tested Python."), generate()],
-                scorer=hidden_tests_scorer(), sandbox=SANDBOX)
+                scorer=hidden_tests_scorer(), sandbox=SANDBOX if sandbox == "docker" else sandbox)

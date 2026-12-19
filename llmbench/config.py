@@ -74,6 +74,8 @@ class TaskSpec:
     fresh: bool = False
     source: str = ""
     source_url: str = ""
+    local_ok: bool = False          # may run with enable: [local_code] instead of Docker
+    sandbox_arg: str | None = None  # task argument that selects the sandbox type
     scoring: str = ""
     note: str = ""
 
@@ -111,9 +113,13 @@ class RunConfig:
     def has_judge(self) -> bool:
         return bool(self.judge.get("base_url") and self.judge.get("model"))
 
+    @property
+    def enabled(self) -> set[str]:
+        return set(self.raw.get("enable") or [])
+
     def available(self) -> set[str]:
-        """Requirements this config can satisfy (docker is assumed unless skipped)."""
-        have = {"docker"}
+        """Requirements this config can satisfy. Docker and local code are opt-in via `enable:`."""
+        have = {e for e in self.enabled if e in ("docker", "local_code")}
         if self.has_judge():
             have.add("judge")
         if self.endpoint.get("supports_completions"):
@@ -123,6 +129,39 @@ class RunConfig:
         if self.endpoint.get("supports_vision"):
             have.add("vision")
         return have - set(self.raw.get("skip_requirements") or [])
+
+    def runs_locally(self, spec: "TaskSpec") -> bool:
+        """True when a Docker task will run its code directly on this machine (local_code opt-in)."""
+        have = self.available()
+        return "docker" in spec.requires and "docker" not in have and "local_code" in have and spec.local_ok
+
+
+HINTS = {
+    "docker": "needs Docker (add docker to enable: in the config)",
+    "docker_or_local": "needs Docker (add docker to enable:, or local_code to run its code directly on this machine)",
+    "judge": "needs a judge model (fill in judge: in the config)",
+    "completions": "needs a /v1/completions endpoint with log-probabilities, e.g. vLLM or llama.cpp (supports_completions)",
+    "tokenizer": "needs a Hugging Face tokenizer name (endpoint.tokenizer)",
+    "vision": "needs a model that takes images (supports_vision)",
+}
+
+
+def requirement_met(req: str, have: set[str], spec: "TaskSpec") -> bool:
+    if req.startswith("pkg:"):
+        import importlib.util
+
+        return importlib.util.find_spec(req[4:]) is not None
+    if req == "docker":
+        return "docker" in have or ("local_code" in have and spec.local_ok)
+    return req in have
+
+
+def hint(req: str, spec: "TaskSpec") -> str:
+    if req.startswith("pkg:"):
+        return f"needs the optional package {req[4:]} (see README)"
+    if req == "docker" and spec.local_ok:
+        return HINTS["docker_or_local"]
+    return HINTS.get(req, f"needs {req}")
 
 
 def load_run_config(path: str | Path) -> RunConfig:
@@ -148,9 +187,9 @@ def load_tasks(path: str | Path = DEFAULT_TASKS) -> list[TaskSpec]:
     return specs
 
 
-def plan(cfg: RunConfig, specs: list[TaskSpec]) -> tuple[list[TaskSpec], list[tuple[TaskSpec, str]]]:
+def plan(cfg: RunConfig, specs: list[TaskSpec], tier: str | None = None) -> tuple[list[TaskSpec], list[tuple[TaskSpec, str]]]:
     """Return (tasks to run, [(skipped task, reason)]) for the config's tier."""
-    tier = cfg.tier
+    tier = tier or cfg.tier
     only = set(cfg.raw.get("only") or [])
     have = cfg.available()
     run, skipped = [], []
@@ -159,9 +198,9 @@ def plan(cfg: RunConfig, specs: list[TaskSpec]) -> tuple[list[TaskSpec], list[tu
             continue
         if not s.in_tier(tier):
             continue
-        missing = [r for r in s.requires if r not in have]
+        missing = [r for r in s.requires if not requirement_met(r, have, s)]
         if missing:
-            skipped.append((s, "needs " + ", ".join(missing)))
+            skipped.append((s, "; ".join(hint(r, s) for r in missing)))
             continue
         run.append(s)
     return run, skipped

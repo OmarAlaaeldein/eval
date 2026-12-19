@@ -90,3 +90,38 @@ def test_new_offline_tasks_run_through_inspect(url, tmp_path, name, args, n):
                     args=args, tiers={"quick": n})
     res = run_inspect(spec, _cfg(url, tmp_path), tmp_path)
     assert res["n"] == n and 0 <= res["raw"] <= 100
+
+
+def test_local_code_opt_in_runs_and_scores_code(url, tmp_path):
+    """With enable: [local_code], gamedev_code runs the model's code in a local temp dir (no Docker)."""
+    from llmbench.config import load_tasks
+    from llmbench.runners import run_inspect
+
+    cfg = _cfg(url, tmp_path)
+    cfg.raw["enable"] = ["local_code"]
+    spec = next(s for s in load_tasks() if s.id == "gamedev_code")
+    assert cfg.runs_locally(spec)
+    res = run_inspect(spec, cfg, tmp_path, selection=[{"sample_id": "gdc-aabb_overlap"}, {"sample_id": "gdc-lerp_angle"}])
+    assert res["sample_scores"]["gdc-aabb_overlap"] == 1.0   # correct code passes its hidden tests
+    assert res["sample_scores"]["gdc-lerp_angle"] == 0.0     # a non-code reply fails
+
+
+def test_default_config_offline_tier_runs_end_to_end(url, tmp_path):
+    """`llmbench run --tier offline` with the default config: no Docker, judge or downloads."""
+    import json
+    from pathlib import Path
+
+    import yaml
+
+    from llmbench.cli import main
+
+    raw = yaml.safe_load((Path(__file__).resolve().parent.parent / "config" / "default.yaml").read_text())
+    raw["endpoint"].update({"base_url": url, "model": "fake"})
+    raw["run"]["output_dir"] = str(tmp_path)
+    cfg_path = tmp_path / "cfg.yaml"
+    cfg_path.write_text(yaml.safe_dump(raw))
+    assert main(["run", "-c", str(cfg_path), "--tier", "offline"]) == 0
+    run_dir = next(p for p in tmp_path.iterdir() if p.is_dir() and (p / "scores.json").exists())
+    scores = json.loads((run_dir / "scores.json").read_text())
+    assert {t["id"] for t in scores["tasks"]} == {"structured_output", "gamedev_logic", "cfdquery"}
+    assert not scores["errors"]

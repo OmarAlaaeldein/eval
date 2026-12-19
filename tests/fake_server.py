@@ -11,8 +11,17 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 ANSWERS = {"17 + 25": "42", "9 times 8": "72", "100 minus 37": "63", "144 divided by 12": "12", "15 squared": "225"}
 
 
+CODE = {
+    "def aabb_overlap": "```python\ndef aabb_overlap(a, b):\n    ax, ay, aw, ah = a\n    bx, by, bw, bh = b\n"
+                        "    return ax < bx + bw and bx < ax + aw and ay < by + bh and by < ay + ah\n```",
+}
+
+
 def answer(messages: list[dict]) -> str:
     text = " ".join(str(m.get("content", "")) for m in messages)
+    for k, v in CODE.items():
+        if k in text:
+            return v
     for k, v in ANSWERS.items():
         if k in text:
             return v

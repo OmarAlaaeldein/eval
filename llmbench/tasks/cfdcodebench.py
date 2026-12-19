@@ -19,7 +19,7 @@ from inspect_ai import Task, task
 from inspect_ai.dataset import MemoryDataset, Sample
 from inspect_ai.scorer import Score, Target, mean, scorer, stderr
 from inspect_ai.solver import TaskState, generate
-from inspect_ai.util import sandbox
+from inspect_ai.util import sandbox as get_sandbox
 
 from ._common import DATA, SANDBOX, extract_code
 
@@ -65,7 +65,7 @@ def load_samples() -> list[Sample]:
 def cfd_field_scorer(timeout: int = 600):
     async def score(state: TaskState, target: Target) -> Score:
         code = extract_code(state.output.completion)
-        sb = sandbox()
+        sb = get_sandbox()
         await sb.write_file("solution.py", code)
         try:
             run = await sb.exec(["python", "solution.py"], timeout=timeout)
@@ -91,6 +91,7 @@ def cfd_field_scorer(timeout: int = 600):
 
 
 @task
-def cfdcodebench(timeout: int = 600) -> Task:
+def cfdcodebench(timeout: int = 600, sandbox: str = "docker") -> Task:
+    """sandbox="local" runs the model's code directly on this machine (opt-in, see README)."""
     return Task(dataset=MemoryDataset(load_samples()), solver=generate(),
-                scorer=cfd_field_scorer(timeout), sandbox=SANDBOX)
+                scorer=cfd_field_scorer(timeout), sandbox=SANDBOX if sandbox == "docker" else sandbox)
