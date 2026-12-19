@@ -37,6 +37,8 @@ The full task list, limits per tier and requirements are in [config/tasks.yaml](
 git clone <this repo> && cd local-llm-eval
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"          # add ",agents" for SWE-bench
+# IFEval's checker is not on PyPI; install it from its repo:
+pip install git+https://github.com/josejg/instruction_following_eval
 ```
 
 Start your model server, for example one of:
