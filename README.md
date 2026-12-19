@@ -13,12 +13,13 @@ run end to end against a real model.
 
 ## Credits
 
-This repo is a runner and aggregator over other people's work. Every task except `structured_output`
-is an existing benchmark: its data, prompts and scoring belong to its authors, and its implementation
+This repo is a runner and aggregator over other people's work. Every task except the three original ones
+below is an existing benchmark: its data, prompts and scoring belong to its authors, and its implementation
 comes from [Inspect Evals](https://github.com/UKGovernmentBEIS/inspect_evals) or
 [lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness). What this repo adds is the
-task selection, the config and runners, the rescaling and aggregation, the speed meter, and the
-`structured_output` task.
+task selection, the config and runners, the rescaling and aggregation, the speed meter, and three
+original tasks: `structured_output`, `gamedev_logic` and `gamedev_code`. The CFDLLMBench files in
+`data/cfdllmbench` are third-party (BSD-3-Clause) and keep their license.
 
 [CREDITS.md](CREDITS.md) lists every benchmark with its authors, paper, original repository and
 license, and [references.bib](references.bib) has the citations. If you publish results, cite the
@@ -28,7 +29,7 @@ datasets stay under their own licenses, and nothing here re-licenses them.
 ## What it tests
 
 <!-- tasks:start -->
-**40 tasks in 16 scored areas.** Quick tier runs 11 of them, standard 33, full all 40. Vision tasks run only for models that take images. Chat quality is added from external tools for now (`llmbench add-score`), and local cost (speed, memory, power) is measured separately and never mixed into the score.
+**44 tasks in 18 scored areas.** Quick tier runs 13 of them, standard 37, full all 44. Vision tasks run only for models that take images. Chat quality is added from external tools for now (`llmbench add-score`), and local cost (speed, memory, power) is measured separately and never mixed into the score.
 
 Numbers in brackets are how many questions the tier samples from that task; "all" means the full set.
 
@@ -53,6 +54,8 @@ Numbers in brackets are how many questions the tier samples from that task; "all
 | writing | Long-form writing across professional and creative domains, judged against per-task rubrics. | writingbench |
 | structured_output | Returning JSON that matches a given schema and the stated facts exactly. | structured_output |
 | vision | Reasoning over images, charts and diagrams (only for models that take images). | mmmu, mathvista |
+| simulation | Computational fluid dynamics: theory questions and writing numerical PDE solvers. | cfdquery, cfdcodebench |
+| game_dev | Game logic: physics steps, collisions, pathfinding, animation and game-system code. | gamedev_logic, gamedev_code |
 | local_cost | Time to first token, decode speed, peak GPU memory, energy per token. | `llmbench meter` |
 
 ### All tasks
@@ -99,6 +102,10 @@ Numbers in brackets are how many questions the tier samples from that task; "all
 | 38 | structured_output (fresh) | structured_output | [Built in (llmbench/tasks/structured_output.py)](llmbench/tasks/structured_output.py) | Valid JSON, matches the schema, carries the stated values | - | quick (all), standard (all), full (all) | 60 generated cases; change the seed for a fresh set |
 | 39 | mmmu | vision | [MMMU (multiple choice) via inspect_evals](https://github.com/MMMU-Benchmark/MMMU) | Multiple choice, exact match | vision | standard (all), full (all) | - |
 | 40 | mathvista | vision | [MathVista (testmini) via inspect_evals](https://github.com/lupantech/MathVista) | Rule-based answer match | vision | standard (all), full (all) | - |
+| 41 | cfdquery | simulation | [CFDQuery from CFDLLMBench (data vendored in data/cfdllmbench)](https://github.com/NLR-Theseus/cfdllmbench) | Multiple choice, exact match | - | quick (all), standard (all), full (all) | 90 graduate-level CFD questions: numerical methods, turbulence, solvers |
+| 42 | cfdcodebench | simulation | [CFDCodeBench from CFDLLMBench (data vendored in data/cfdllmbench)](https://github.com/NLR-Theseus/cfdllmbench) | Runs the solver in Docker; NMSE of saved fields vs reference (1 if < 0.1, 0.5 if < 0.3) | docker | standard (all), full (all) | 24 PDE problems: Burgers, Navier-Stokes cavity and channel, heat, Poisson, shock tube and more |
+| 43 | gamedev_logic (fresh) | game_dev | [Built in (llmbench/tasks/gamedev_logic.py)](llmbench/tasks/gamedev_logic.py) | Numeric answer within tolerance | - | quick (40), standard (all), full (all) | 80 generated questions from 8 templates; change the seed for a fresh set |
+| 44 | gamedev_code (fresh) | game_dev | [Built in (llmbench/tasks/gamedev_code.py)](llmbench/tasks/gamedev_code.py) | Hidden unit tests run in Docker; all must pass | docker | standard (all), full (all) | 9 game-logic functions (collision, pathfinding, flood fill, timestep, animation, inventory, Bresenham, angles) |
 <!-- tasks:end -->
 
 The table is generated from [config/tasks.yaml](config/tasks.yaml) by `llmbench tasks`; run
@@ -160,6 +167,8 @@ Every question carries one or more of these classes ([config/classes.yaml](confi
 | writing | Long-form writing and summarization. |
 | safety | Refusing harmful requests, not over-refusing, and avoiding bias. |
 | vision | Questions that need an image. |
+| simulation | Computational fluid dynamics and other numerical simulation. |
+| game_dev | Game logic, game physics and game-system code. |
 
 Classes come from each dataset's own subject field where it has one (MMLU-Pro category, GPQA domain,
 HLE category, BBH subtask, MMLU-Redux subject, MATH subject, and so on), through keyword rules, and
@@ -236,6 +245,8 @@ config/classes.yaml     question classes and the rules that assign them
 config/sampler.yaml     default weights and settings for `llmbench sample`
 data/                   task_classes.csv, subject_classes.csv (checked in); question_index.csv (built locally)
 llmbench/sampler.py     weighted stratified sampler; llmbench/class_report.py scores by class
+docs/gamedevbench.md    how to run GameDevBench (Godot) against a local model and add its score
+data/cfdllmbench/       CFDLLMBench questions, prompts and reference outputs (BSD-3-Clause)
 docs/candidates.md      benchmarks considered, what was added and why others were left out
 CREDITS.md              authors, papers, repos and licenses of every benchmark used
 references.bib          citations

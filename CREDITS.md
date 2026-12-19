@@ -73,6 +73,11 @@ contributors are listed in each task's README in those repositories.
 | structured_output | Original to this repo | - | - | [llmbench/tasks/structured_output.py](llmbench/tasks/structured_output.py) | Same as this repo | Generated cases; not derived from a third-party dataset |
 | mmmu | MMMU | Yue et al., 2024 | [paper](https://arxiv.org/abs/2311.16502) | [MMMU-Benchmark/MMMU](https://github.com/MMMU-Benchmark/MMMU) | Apache-2.0 | Images come from many sources; research use |
 | mathvista | MathVista | Lu et al., 2024 | [paper](https://arxiv.org/abs/2310.02255) | [lupantech/MathVista](https://github.com/lupantech/MathVista) | CC-BY-SA-4.0 | CC-BY-SA-4.0: share-alike applies to adapted data |
+| cfdquery | CFDQuery (CFDLLMBench) | Somasekharan et al., 2026 | [paper](https://openreview.net/forum?id=kTcH1MnkjY) | [NLR-Theseus/cfdllmbench](https://github.com/NLR-Theseus/cfdllmbench) | BSD-3-Clause | Data vendored unchanged in data/cfdllmbench with its LICENSE, commit 40807ed |
+| cfdcodebench | CFDCodeBench (CFDLLMBench) | Somasekharan et al., 2026 | [paper](https://openreview.net/forum?id=kTcH1MnkjY) | [NLR-Theseus/cfdllmbench](https://github.com/NLR-Theseus/cfdllmbench) | BSD-3-Clause | Prompts and reference outputs vendored; scoring re-implemented here from their README (no convergence re-run) |
+| gamedev_logic | Original to this repo | - | - | [llmbench/tasks/gamedev_logic.py](llmbench/tasks/gamedev_logic.py) | Same as this repo | Generated questions; not derived from a third-party dataset |
+| gamedev_code | Original to this repo | - | - | [llmbench/tasks/gamedev_code.py](llmbench/tasks/gamedev_code.py) | Same as this repo | Generated tests from this repo's reference functions; not derived from a third-party dataset |
+| (external) gamedevbench | GameDevBench | Chi et al., 2026 | [paper](https://arxiv.org/abs/2602.11103) | [waynchi/gamedevbench](https://github.com/waynchi/gamedevbench) | Apache-2.0 | Run with its own harness; see docs/gamedevbench.md |
 
 ## Licenses that limit use
 
@@ -81,6 +86,7 @@ contributors are listed in each task's README in those repositories.
 - **No license stated on GitHub** (GSM8K repo, MGSM in google-research/url-nlp): the paper and dataset cards are the only terms; check them before redistributing.
 - **Belebele** reports a custom license (NOASSERTION on GitHub); read its LICENSE file before redistributing.
 - **AIME** problems are copyright of the Mathematical Association of America.
+- **CFDLLMBench** (BSD-3-Clause): keep its copyright notice and LICENSE with the vendored files in data/cfdllmbench.
 
 ## Citations
 

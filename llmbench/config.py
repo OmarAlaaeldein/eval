@@ -29,6 +29,8 @@ AREAS = [
     "writing",
     "structured_output",
     "vision",
+    "simulation",
+    "game_dev",
 ]
 
 
@@ -50,6 +52,8 @@ AREA_DESCRIPTIONS = {
     "writing": "Long-form writing across professional and creative domains, judged against per-task rubrics.",
     "structured_output": "Returning JSON that matches a given schema and the stated facts exactly.",
     "vision": "Reasoning over images, charts and diagrams (only for models that take images).",
+    "simulation": "Computational fluid dynamics: theory questions and writing numerical PDE solvers.",
+    "game_dev": "Game logic: physics steps, collisions, pathfinding, animation and game-system code.",
 }
 
 

@@ -80,3 +80,13 @@ def test_manifest_run_scores_by_class(url, tmp_path):
     cs = class_scores(tmp_path, m)
     assert cs["classes"]["structured_output"]["n"] == 7
     assert cs["overall_weighted"] == 0.0
+
+
+@pytest.mark.parametrize("name,args,n", [("cfdquery", {}, 5), ("gamedev_logic", {"n": 8, "seed": 1}, 8)])
+def test_new_offline_tasks_run_through_inspect(url, tmp_path, name, args, n):
+    from llmbench.runners import run_inspect
+
+    spec = TaskSpec(id=name, area="x", engine="inspect", task=f"llmbench:{name}", metric="accuracy",
+                    args=args, tiers={"quick": n})
+    res = run_inspect(spec, _cfg(url, tmp_path), tmp_path)
+    assert res["n"] == n and 0 <= res["raw"] <= 100

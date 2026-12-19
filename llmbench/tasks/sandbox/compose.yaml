@@ -1,0 +1,9 @@
+services:
+  default:
+    build: .
+    init: true
+    command: tail -f /dev/null
+    working_dir: /work
+    network_mode: none
+    mem_limit: 4g
+    cpus: 2

@@ -516,6 +516,62 @@ tasks:
     chance: 0
     tiers: {quick: null, standard: null, full: null}
 
+  # ---------------- Simulation (CFD) ----------------
+  - id: cfdquery
+    source_url: "https://github.com/NLR-Theseus/cfdllmbench"
+    source: "CFDQuery from CFDLLMBench (data vendored in data/cfdllmbench)"
+    scoring: "Multiple choice, exact match"
+    note: "90 graduate-level CFD questions: numerical methods, turbulence, solvers"
+    area: simulation
+    engine: inspect
+    task: "llmbench:cfdquery"
+    metric: accuracy
+    chance: 25
+    tiers: {quick: null, standard: null, full: null}
+
+  - id: cfdcodebench
+    source_url: "https://github.com/NLR-Theseus/cfdllmbench"
+    source: "CFDCodeBench from CFDLLMBench (data vendored in data/cfdllmbench)"
+    scoring: "Runs the solver in Docker; NMSE of saved fields vs reference (1 if < 0.1, 0.5 if < 0.3)"
+    note: "24 PDE problems: Burgers, Navier-Stokes cavity and channel, heat, Poisson, shock tube and more"
+    area: simulation
+    engine: inspect
+    task: "llmbench:cfdcodebench"
+    metric: mean
+    chance: 0
+    requires: [docker]
+    tiers: {standard: null, full: null}
+
+  # ---------------- Game development ----------------
+  - id: gamedev_logic
+    source_url: "llmbench/tasks/gamedev_logic.py"
+    source: "Built in (llmbench/tasks/gamedev_logic.py)"
+    scoring: "Numeric answer within tolerance"
+    note: "80 generated questions from 8 templates; change the seed for a fresh set"
+    area: game_dev
+    engine: inspect
+    task: "llmbench:gamedev_logic"
+    args: {n: 80, seed: 2027}
+    metric: accuracy
+    fresh: true
+    chance: 0
+    tiers: {quick: 40, standard: null, full: null}
+
+  - id: gamedev_code
+    source_url: "llmbench/tasks/gamedev_code.py"
+    source: "Built in (llmbench/tasks/gamedev_code.py)"
+    scoring: "Hidden unit tests run in Docker; all must pass"
+    note: "9 game-logic functions (collision, pathfinding, flood fill, timestep, animation, inventory, Bresenham, angles)"
+    area: game_dev
+    engine: inspect
+    task: "llmbench:gamedev_code"
+    args: {seed: 2027}
+    metric: accuracy
+    fresh: true
+    chance: 0
+    requires: [docker]
+    tiers: {standard: null, full: null}
+
   # ---------------- Vision (models that take images) ----------------
   - id: mmmu
     source_url: "https://github.com/MMMU-Benchmark/MMMU"

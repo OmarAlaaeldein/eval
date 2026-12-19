@@ -23,6 +23,8 @@ classes:
   writing: Long-form writing and summarization.
   safety: Refusing harmful requests, not over-refusing, and avoiding bias.
   vision: Questions that need an image.
+  simulation: Computational fluid dynamics and other numerical simulation.
+  game_dev: Game logic, game physics and game-system code.
 
 # Keyword rules on the lower-cased subject. Every matching rule adds its classes.
 rules:
@@ -87,6 +89,11 @@ tasks:
   simpleqa_verified: {always: [factuality]}
   longbench_summarization: {always: [writing, long_context]}
   writingbench: {subject_field: domain1, always: [writing]}
+  # simulation and game dev
+  cfdquery: {always: [simulation, science]}
+  cfdcodebench: {always: [simulation, programming, math]}
+  gamedev_logic: {always: [game_dev, math, logic_reasoning]}
+  gamedev_code: {always: [game_dev, programming]}
   # vision
   mmmu: {subject_field: _id, always: [vision], default: [knowledge_humanities]}   # subject is part of the sample id
   mathvista: {always: [vision, math]}

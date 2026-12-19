@@ -50,3 +50,18 @@ whether Inspect or lm-evaluation-harness already implements it.
 | ARC, DROP, TruthfulQA, AGIEval, XSum, CNN-DM, APPS | Saturated or heavily contaminated |
 | BABILong, InfiniteBench, MRCR, HELMET | Overlap RULER/NIAH or too heavy for now |
 | DocVQA, ChartQA, V*Bench, MMIU | Niche; revisit if vision grows |
+
+## CFD simulation and game development (December 2026)
+
+None of the first 40 tasks covered either area. A search found:
+
+| Candidate | Verdict | Reason |
+| --- | --- | --- |
+| CFDQuery (CFDLLMBench) | Added | BSD-3-Clause, maintained (2026-10), 90 MC questions, exact scoring; data on GitHub so it was vendored and checked here |
+| CFDCodeBench (CFDLLMBench) | Added | 24 PDE solver problems with reference outputs; scored by NMSE in a sandbox, no judge |
+| FoamBench (CFDLLMBench) | Left out for now | Needs OpenFOAM plus an agent framework (Foam-Agent) to set up and run cases |
+| AutoCFD | Left out | A fine-tuned model and pipeline, not a benchmark; GPL-3.0 |
+| GameDevBench | External | Apache-2.0, 333 Godot tasks, but runs only through its own harness with Godot 4.4.1 and a CLI agent; documented in docs/gamedevbench.md |
+| UnityBench-Mini3D | Left out | Needs the Unity editor (proprietary) |
+| 3AGameFactory-GameBench | Left out | Full game-production pipeline with asset generation; data on Hugging Face, not reachable here |
+| gamedev_logic, gamedev_code | Added (original) | No benchmark covers game logic without a game engine, so these were written here with automatic scoring |

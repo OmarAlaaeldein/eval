@@ -37,5 +37,9 @@ simpleqa_verified,factuality,inspect,factuality,,,factuality,SimpleQA Verified v
 longbench_summarization,summarization,lmeval,writing|long_context,,subtask name,writing|long_context|math|science|programming|logic_reasoning|knowledge_humanities,LongBench GovReport and QMSum via lm-evaluation-harness,https://github.com/THUDM/LongBench
 writingbench,writing,inspect,writing,,domain1,writing|math|science|programming|logic_reasoning|knowledge_humanities,WritingBench via inspect_evals,https://github.com/X-PLUG/WritingBench
 structured_output,structured_output,inspect,structured_output|instruction_following,,,structured_output|instruction_following,Built in (llmbench/tasks/structured_output.py),llmbench/tasks/structured_output.py
+cfdquery,simulation,inspect,simulation|science,,,simulation|science,CFDQuery from CFDLLMBench (data vendored in data/cfdllmbench),https://github.com/NLR-Theseus/cfdllmbench
+cfdcodebench,simulation,inspect,simulation|programming|math,,,simulation|programming|math,CFDCodeBench from CFDLLMBench (data vendored in data/cfdllmbench),https://github.com/NLR-Theseus/cfdllmbench
+gamedev_logic,game_dev,inspect,game_dev|math|logic_reasoning,,,game_dev|math|logic_reasoning,Built in (llmbench/tasks/gamedev_logic.py),llmbench/tasks/gamedev_logic.py
+gamedev_code,game_dev,inspect,game_dev|programming,,,game_dev|programming,Built in (llmbench/tasks/gamedev_code.py),llmbench/tasks/gamedev_code.py
 mmmu,vision,inspect,vision,knowledge_humanities,_id,vision|knowledge_humanities|math|science|programming|logic_reasoning,MMMU (multiple choice) via inspect_evals,https://github.com/MMMU-Benchmark/MMMU
 mathvista,vision,inspect,vision|math,,,vision|math,MathVista (testmini) via inspect_evals,https://github.com/lupantech/MathVista
