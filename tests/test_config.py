@@ -1,0 +1,33 @@
+from pathlib import Path
+
+import yaml
+
+from llmbench.config import DEFAULT_TASKS, RunConfig, load_run_config, load_tasks, plan
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def test_registry_loads_and_every_task_has_a_tier():
+    specs = load_tasks(DEFAULT_TASKS)
+    assert len(specs) >= 15
+    for s in specs:
+        assert s.tiers, s.id
+        assert 0 <= s.chance < 100
+
+
+def test_quick_tier_skips_judge_and_completions_tasks_by_default():
+    cfg = load_run_config(ROOT / "config" / "default.yaml")
+    run, skipped = plan(cfg, load_tasks())
+    ids = {s.id for s in run}
+    assert "mmlu_pro" in ids and "ifeval" in ids
+    assert "xstest" in {s.id for s, _ in skipped}  # needs a judge
+
+
+def test_full_tier_with_everything_runs_all_tasks():
+    raw = yaml.safe_load((ROOT / "config" / "default.yaml").read_text())
+    raw["run"]["tier"] = "full"
+    raw["judge"] = {"base_url": "http://x/v1", "model": "j"}
+    raw["endpoint"]["supports_completions"] = True
+    run, skipped = plan(RunConfig(raw), load_tasks())
+    assert not skipped
+    assert len(run) == len(load_tasks())

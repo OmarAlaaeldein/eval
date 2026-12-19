@@ -1,0 +1,131 @@
+"""Load the run config and the task registry, and pick the tasks for a run."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_TASKS = REPO_ROOT / "config" / "tasks.yaml"
+
+AREAS = [
+    "knowledge",
+    "reasoning",
+    "math",
+    "coding",
+    "agentic_coding",
+    "tool_calling",
+    "instruction_following",
+    "long_context",
+    "chat_quality",
+    "safety",
+    "multilingual",
+    "rag",
+]
+
+
+@dataclass
+class TaskSpec:
+    id: str
+    area: str
+    engine: str
+    task: str | list[str]
+    metric: str | list[str]
+    chance: float = 0.0
+    tiers: dict[str, int | None] = field(default_factory=dict)
+    args: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
+    requires: list[str] = field(default_factory=list)
+    sample: str | None = None
+    judge_arg: str | None = None
+    fresh: bool = False
+
+    def limit_for(self, tier: str) -> int | None:
+        return self.tiers.get(tier)
+
+    def in_tier(self, tier: str) -> bool:
+        return tier in self.tiers
+
+
+@dataclass
+class RunConfig:
+    raw: dict[str, Any]
+
+    @property
+    def run(self) -> dict[str, Any]:
+        return self.raw.get("run", {})
+
+    @property
+    def endpoint(self) -> dict[str, Any]:
+        return self.raw.get("endpoint", {})
+
+    @property
+    def setup(self) -> dict[str, Any]:
+        return self.raw.get("setup", {})
+
+    @property
+    def judge(self) -> dict[str, Any]:
+        return self.raw.get("judge", {}) or {}
+
+    @property
+    def tier(self) -> str:
+        return self.run.get("tier", "quick")
+
+    def has_judge(self) -> bool:
+        return bool(self.judge.get("base_url") and self.judge.get("model"))
+
+    def available(self) -> set[str]:
+        """Requirements this config can satisfy (docker is assumed unless skipped)."""
+        have = {"docker"}
+        if self.has_judge():
+            have.add("judge")
+        if self.endpoint.get("supports_completions"):
+            have.add("completions")
+        if self.endpoint.get("tokenizer"):
+            have.add("tokenizer")
+        return have - set(self.raw.get("skip_requirements") or [])
+
+
+def load_run_config(path: str | Path) -> RunConfig:
+    with open(path, encoding="utf-8") as f:
+        return RunConfig(yaml.safe_load(f) or {})
+
+
+def load_tasks(path: str | Path = DEFAULT_TASKS) -> list[TaskSpec]:
+    with open(path, encoding="utf-8") as f:
+        data = yaml.safe_load(f) or {}
+    specs = []
+    for t in data.get("tasks", []):
+        spec = TaskSpec(**t)
+        if spec.area not in AREAS:
+            raise ValueError(f"task {spec.id}: unknown area {spec.area!r}")
+        if spec.engine not in ("inspect", "lmeval"):
+            raise ValueError(f"task {spec.id}: unknown engine {spec.engine!r}")
+        specs.append(spec)
+    ids = [s.id for s in specs]
+    dupes = {i for i in ids if ids.count(i) > 1}
+    if dupes:
+        raise ValueError(f"duplicate task ids: {sorted(dupes)}")
+    return specs
+
+
+def plan(cfg: RunConfig, specs: list[TaskSpec]) -> tuple[list[TaskSpec], list[tuple[TaskSpec, str]]]:
+    """Return (tasks to run, [(skipped task, reason)]) for the config's tier."""
+    tier = cfg.tier
+    only = set(cfg.raw.get("only") or [])
+    have = cfg.available()
+    run, skipped = [], []
+    for s in specs:
+        if only and s.id not in only:
+            continue
+        if not s.in_tier(tier):
+            continue
+        missing = [r for r in s.requires if r not in have]
+        if missing:
+            skipped.append((s, "needs " + ", ".join(missing)))
+            continue
+        run.append(s)
+    return run, skipped

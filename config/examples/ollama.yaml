@@ -1,0 +1,50 @@
+# Copy this file (e.g. to config/my-model.yaml) and edit it for each model you test.
+
+run:
+  name: llama3.1-8b-q4-ollama          # used in the results folder name
+  tier: quick                # quick | standard | full
+  output_dir: results
+  seed: 1234
+  max_connections: 4         # parallel requests to the endpoint
+
+# The model under test, served by any OpenAI-compatible server:
+#   Ollama     base_url: http://localhost:11434/v1
+#   vLLM       base_url: http://localhost:8000/v1
+#   llama.cpp  base_url: http://localhost:8080/v1   (llama-server)
+#   LM Studio  base_url: http://localhost:1234/v1
+#   SGLang     base_url: http://localhost:30000/v1
+endpoint:
+  base_url: http://localhost:11434/v1
+  model: llama3.1:8b         # the name your server expects
+  api_key: local             # most local servers ignore it
+  # Hugging Face tokenizer for lm-eval tasks that need one (RULER, log-likelihood tasks)
+  tokenizer: meta-llama/Llama-3.1-8B-Instruct
+  # Set when the server exposes /v1/completions with logprobs (vLLM, llama.cpp).
+  # Tasks marked "completions" are skipped when this is false.
+  supports_completions: false
+  max_tokens: 4096
+  temperature: 0.0
+
+# Setup facts recorded with every result. They change scores, so fill them in.
+setup:
+  engine: ollama             # ollama | vllm | llama.cpp | lmstudio | sglang | other
+  engine_version: ""
+  quantization: Q4_K_M
+  context_length: 32768
+  thinking: false
+  chat_template: default
+  tool_parser: default
+  hardware: ""               # e.g. "RTX 4090 24GB"
+
+# Judge for safety and other model-graded tasks, and the simulated user in tau2.
+# Use a strong model from a different family than the one under test.
+# Leave base_url empty to skip tasks that need a judge.
+judge:
+  base_url: ""               # e.g. http://localhost:8001/v1
+  model: ""                  # e.g. Qwen/Qwen3-32B
+  api_key: local
+
+# Skip tasks that need these (docker | judge | completions | tokenizer)
+skip_requirements: []
+# Run only these task ids (empty = all tasks in the tier)
+only: []

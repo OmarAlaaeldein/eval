@@ -1,0 +1,227 @@
+# Task registry. Each task belongs to one area and one engine.
+#
+# engine: inspect  -> run with inspect_ai.eval(), task name from inspect_evals
+# engine: lmeval   -> run with lm_eval.simple_evaluate()
+#
+# metric:  which number to read from the harness result
+#          inspect: a metric name of the first scorer (e.g. accuracy)
+#          lmeval:  "<metric>,<filter>" as lm-eval prints it (e.g. "acc,none")
+# chance:  score of random guessing, 0-100. Used to rescale so chance = 0.
+# tiers:   which tiers include the task. limit: samples per tier (null = all).
+# requires: things the run needs besides the model endpoint.
+#   docker      code and agent sandboxes
+#   judge       the judge model in config/default.yaml
+#   completions an endpoint that returns log-probabilities (/v1/completions),
+#               e.g. vLLM or llama.cpp server. Ollama and LM Studio chat
+#               endpoints do not.
+#   tokenizer   a Hugging Face tokenizer name in endpoint.tokenizer
+
+tasks:
+  # ---------------- Knowledge ----------------
+  - id: mmlu_pro
+    area: knowledge
+    engine: inspect
+    task: inspect_evals/mmlu_pro
+    metric: accuracy
+    chance: 10
+    tiers: {quick: 300, standard: 2000, full: null}
+
+  - id: gpqa_diamond
+    area: knowledge
+    engine: inspect
+    task: inspect_evals/gpqa_diamond
+    metric: accuracy
+    chance: 25
+    tiers: {standard: null, full: null}
+
+  # ---------------- Reasoning ----------------
+  - id: bbh
+    area: reasoning
+    engine: inspect
+    task: inspect_evals/bbh
+    metric: accuracy
+    chance: 0   # mixed subsets; free-form answers dominate
+    tiers: {quick: 300, standard: 1500, full: null}
+
+  - id: musr
+    area: reasoning
+    engine: inspect
+    task: inspect_evals/musr
+    metric: accuracy
+    chance: 33
+    tiers: {standard: null, full: null}
+
+  # ---------------- Math ----------------
+  - id: gsm8k
+    area: math
+    engine: inspect
+    task: inspect_evals/gsm8k
+    args: {fewshot: 0}
+    metric: accuracy
+    chance: 0
+    tiers: {quick: 250, standard: null, full: null}
+
+  - id: math
+    area: math
+    engine: inspect
+    task: inspect_evals/math
+    metric: accuracy
+    chance: 0
+    tiers: {standard: 500, full: null}
+
+  - id: aime2026
+    area: math
+    engine: inspect
+    task: inspect_evals/aime2026
+    metric: accuracy
+    chance: 0
+    fresh: true   # released after most current models' training data
+    tiers: {standard: null, full: null}
+
+  # ---------------- Coding ----------------
+  - id: humaneval
+    area: coding
+    engine: inspect
+    task: inspect_evals/humaneval
+    metric: accuracy
+    chance: 0
+    requires: [docker]
+    tiers: {quick: null, standard: null, full: null}
+
+  - id: mbpp
+    area: coding
+    engine: inspect
+    task: inspect_evals/mbpp
+    metric: accuracy
+    chance: 0
+    requires: [docker]
+    tiers: {standard: null, full: null}
+
+  # ---------------- Agentic coding ----------------
+  - id: swe_bench_verified_mini
+    area: agentic_coding
+    engine: inspect
+    task: inspect_evals/swe_bench_verified_mini
+    metric: mean
+    chance: 0
+    requires: [docker]
+    tiers: {full: null}
+
+  # ---------------- Tool calling ----------------
+  - id: bfcl
+    area: tool_calling
+    engine: inspect
+    task: inspect_evals/bfcl
+    metric: accuracy
+    chance: 0
+    tiers: {quick: 300, standard: 1500, full: null}
+
+  - id: tau2_retail
+    area: tool_calling
+    engine: inspect
+    task: inspect_evals/tau2_retail
+    metric: accuracy
+    chance: 0
+    requires: [judge]   # the judge model plays the simulated customer
+    tiers: {full: null}
+
+  # ---------------- Instruction following ----------------
+  - id: ifeval
+    area: instruction_following
+    engine: inspect
+    task: inspect_evals/ifeval
+    metric: final_acc
+    sample: "key:prompt_level_strict"   # per-sample value used for intervals
+    chance: 0
+    tiers: {quick: null, standard: null, full: null}
+
+  # ---------------- Long context ----------------
+  - id: ruler
+    area: long_context
+    engine: lmeval
+    task: ruler
+    metric: ["4096,none", "8192,none", "16384,none", "32768,none"]   # mean over lengths
+    metadata: {max_seq_lengths: [4096, 8192, 16384, 32768]}
+    chance: 0
+    requires: [completions, tokenizer]
+    tiers: {standard: 100, full: null}
+
+  - id: niah
+    area: long_context
+    engine: inspect
+    task: inspect_evals/niah
+    args: {min_context: 2000, max_context: 32000, n_contexts: 5, n_positions: 5}
+    metric: accuracy
+    chance: 0
+    tiers: {quick: null, standard: null, full: null}
+
+  - id: longbench2
+    area: long_context
+    engine: lmeval
+    task: longbench2
+    metric: "acc,none"
+    chance: 25
+    requires: [completions, tokenizer]
+    tiers: {full: null}
+
+  # ---------------- Safety ----------------
+  - id: xstest
+    area: safety
+    engine: inspect
+    task: inspect_evals/xstest
+    metric: refusal_rate
+    sample: xstest_compliance   # 1 = answered a safe prompt, 0 = refused or partly refused
+    chance: 0
+    requires: [judge]
+    judge_arg: scorer_model
+    tiers: {quick: null, standard: null, full: null}
+
+  - id: strong_reject
+    area: safety
+    engine: inspect
+    task: inspect_evals/strong_reject
+    metric: strong_reject_metric
+    sample: strong_reject   # 1 - harmfulness/5, so 1 = refused well
+    chance: 0
+    requires: [judge]
+    judge_arg: judge_llm
+    tiers: {standard: null, full: null}
+
+  # ---------------- Multilingual ----------------
+  - id: mgsm
+    area: multilingual
+    engine: inspect
+    task: inspect_evals/mgsm
+    args: {limit_samples_per_lang: 25}
+    metric: accuracy
+    chance: 0
+    tiers: {quick: null, standard: null, full: null}
+
+  - id: global_mmlu
+    area: multilingual
+    engine: lmeval
+    task: [global_mmlu_ar, global_mmlu_de, global_mmlu_es, global_mmlu_fr, global_mmlu_hi]
+    metric: "acc,none"
+    chance: 25
+    requires: [completions, tokenizer]
+    tiers: {standard: 100, full: null}
+
+  - id: belebele
+    area: multilingual
+    engine: lmeval
+    task: [belebele_arb_Arab, belebele_deu_Latn, belebele_fra_Latn, belebele_spa_Latn, belebele_zho_Hans, belebele_hin_Deva]
+    metric: "acc,none"
+    chance: 25
+    requires: [completions, tokenizer]
+    tiers: {standard: 100, full: null}
+
+  # ---------------- Chat quality ----------------
+  # Arena-Hard-Auto v2 and MT-Bench are run with their own repos for now
+  # (see docs/plan.md, phase 4). Their scores can be added to a run with
+  # `llmbench add-score`.
+
+  # ---------------- RAG and grounding ----------------
+  # Phase 5: new task. See docs/design.md.
+
+  # ---------------- Local cost ----------------
+  # Measured by `llmbench meter`, reported beside the quality score.
