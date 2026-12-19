@@ -38,8 +38,15 @@ def score_run(run_dir: Path) -> dict[str, Any]:
         if "error" in r:
             errors.append({"id": r["id"], "error": r["error"]})
     scores = {**agg, "meta": meta, "meter": meter, "errors": errors}
+    text = render_markdown(scores)
+    manifest_path = run_dir / "manifest.json"
+    if manifest_path.exists():
+        from .class_report import class_scores, render
+
+        scores["by_class"] = class_scores(run_dir, json.loads(manifest_path.read_text()))
+        text += "\n" + render(scores["by_class"])
     (run_dir / "scores.json").write_text(json.dumps(scores, indent=2, default=str))
-    (run_dir / "report.md").write_text(render_markdown(scores))
+    (run_dir / "report.md").write_text(text)
     return scores
 
 

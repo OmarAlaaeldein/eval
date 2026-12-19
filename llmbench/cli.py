@@ -11,6 +11,7 @@ import traceback
 from importlib import metadata
 from pathlib import Path
 
+from .classes import DEFAULT_CLASSES
 from .config import DEFAULT_TASKS, load_run_config, load_tasks, plan
 from .report import compare, score_run
 
@@ -51,8 +52,25 @@ def cmd_run(args: argparse.Namespace) -> int:
 
     cfg = load_run_config(args.config)
     run, skipped = plan(cfg, load_tasks(args.tasks))
+    manifest = None
+    if args.manifest:
+        from .sampler import load_manifest
+
+        manifest = load_manifest(args.manifest)
+        wanted = {i["task_id"] for i in manifest["items"]}
+        # with a manifest the sample decides which tasks run, whatever the tier says
+        from .config import load_tasks as _lt
+        have = cfg.available()
+        run, skipped = [], []
+        for s in _lt(args.tasks):
+            if s.id not in wanted:
+                continue
+            missing = [r for r in s.requires if r not in have]
+            (skipped.append((s, "needs " + ", ".join(missing))) if missing else run.append(s))
     run_dir = Path(args.resume) if args.resume else _new_run_dir(cfg)
     (run_dir / "raw").mkdir(parents=True, exist_ok=True)
+    if manifest is not None:
+        (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
     meta = {
         "run": cfg.run, "endpoint": {k: v for k, v in cfg.endpoint.items() if k != "api_key"},
         "setup": cfg.setup, "judge": {"model": cfg.judge.get("model")},
@@ -69,7 +87,9 @@ def cmd_run(args: argparse.Namespace) -> int:
             continue
         print(f"[run ] {s.id} ({s.engine})", flush=True)
         try:
-            res = run_inspect(s, cfg, run_dir) if s.engine == "inspect" else run_lmeval(s, cfg, run_dir)
+            sel = [i for i in manifest["items"] if i["task_id"] == s.id] if manifest else None
+            res = (run_inspect(s, cfg, run_dir, selection=sel) if s.engine == "inspect"
+                   else run_lmeval(s, cfg, run_dir, selection=sel))
             print(f"[done] {s.id}: {res['raw']:.1f}%")
         except Exception as e:  # keep going; record the failure
             traceback.print_exc()
@@ -115,6 +135,64 @@ def cmd_smoke(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_task_classes(args: argparse.Namespace) -> int:
+    from .classes import TASK_CSV, load_taxonomy, write_task_csv
+
+    write_task_csv(load_tasks(args.tasks), load_taxonomy(args.classes), Path(args.out or TASK_CSV))
+    print(f"Wrote {args.out or TASK_CSV}")
+    return 0
+
+
+def cmd_build_index(args: argparse.Namespace) -> int:
+    from .classes import INDEX_CSV, load_taxonomy, read_index, write_index
+    from .index import build_rows
+
+    tax = load_taxonomy(args.classes)
+    specs = [s for s in load_tasks(args.tasks) if not args.only or s.id in args.only]
+    out = Path(args.out or INDEX_CSV)
+    rows = [r for r in (read_index(out) if out.exists() and args.only else []) if r["task_id"] not in set(args.only or [])]
+    for s in specs:
+        try:
+            new = build_rows(s, tax)
+            rows += new
+            print(f"[ok  ] {s.id}: {len(new)} questions")
+        except Exception as e:  # keep going; a task that can't load is reported
+            print(f"[fail] {s.id}: {type(e).__name__}: {str(e)[:160]}")
+    write_index(rows, out)
+    print(f"Wrote {len(rows)} questions to {out}")
+    return 0
+
+
+def cmd_sample(args: argparse.Namespace) -> int:
+    import yaml
+
+    from .classes import INDEX_CSV, read_index
+    from .sampler import sample, save_manifest
+
+    conf = yaml.safe_load(Path(args.settings).read_text()) if args.settings else {}
+    # --weight on the command line replaces the file's weights entirely
+    weights = {} if args.weight else dict(conf.get("weights") or {})
+    for w in args.weight or []:
+        name, _, val = w.partition("=")
+        weights[name] = float(val)
+    total = args.total or conf.get("total", 1000)
+    minimum = args.minimum if args.minimum is not None else conf.get("minimum", 0)
+    seed = args.seed if args.seed is not None else conf.get("seed", 1234)
+    tasks = set(args.only or conf.get("tasks") or []) or None
+    index = read_index(args.index or INDEX_CSV)
+    m = sample(index, weights, total, minimum, seed,
+               balance_tasks=conf.get("balance_tasks", True), tasks=tasks, refill=conf.get("refill", True))
+    save_manifest(m, args.out)
+    print(f"Drew {len(m['items'])} questions from {len(m['per_task'])} tasks into {args.out}")
+    for c, n in m["counts"].items():
+        print(f"  {c:24} {n:5}  (quota {m['quotas'][c]})")
+    if m["absent_classes"]:
+        print("Not in the index, skipped: " + ", ".join(m["absent_classes"]))
+    if m["shortfall"]:
+        print("Short of questions: " + ", ".join(f"{c} by {n}" for c, n in m["shortfall"].items()))
+    return 0
+
+
 def cmd_tasks(args: argparse.Namespace) -> int:
     from .report import task_table
 
@@ -154,7 +232,21 @@ def main(argv: list[str] | None = None) -> int:
 
     sp = sub.add_parser("plan", help="list the tasks a config would run"); with_config(sp); sp.set_defaults(f=cmd_plan)
     sp = sub.add_parser("run", help="run the benchmark"); with_config(sp)
-    sp.add_argument("--resume", help="existing run folder to continue"); sp.set_defaults(f=cmd_run)
+    sp.add_argument("--resume", help="existing run folder to continue")
+    sp.add_argument("--manifest", help="sample manifest from `llmbench sample`; runs exactly those questions")
+    sp.set_defaults(f=cmd_run)
+    sp = sub.add_parser("task-classes", help="write data/task_classes.csv from the registry and classes.yaml")
+    sp.add_argument("--tasks", default=str(DEFAULT_TASKS)); sp.add_argument("--classes", default=str(DEFAULT_CLASSES))
+    sp.add_argument("--out"); sp.set_defaults(f=cmd_task_classes)
+    sp = sub.add_parser("build-index", help="build data/question_index.csv (downloads every dataset)")
+    sp.add_argument("--tasks", default=str(DEFAULT_TASKS)); sp.add_argument("--classes", default=str(DEFAULT_CLASSES))
+    sp.add_argument("--only", nargs="*"); sp.add_argument("--out"); sp.set_defaults(f=cmd_build_index)
+    sp = sub.add_parser("sample", help="draw a weighted sample of questions by class")
+    sp.add_argument("--settings", default="config/sampler.yaml"); sp.add_argument("--index")
+    sp.add_argument("--weight", action="append", help="class=weight; if given, replaces the file's weights")
+    sp.add_argument("--total", type=int); sp.add_argument("--minimum", type=int); sp.add_argument("--seed", type=int)
+    sp.add_argument("--only", nargs="*", help="limit to these task ids")
+    sp.add_argument("--out", default="results/manifest.json"); sp.set_defaults(f=cmd_sample)
     sp = sub.add_parser("smoke", help="check the endpoint with 5 offline questions"); with_config(sp); sp.set_defaults(f=cmd_smoke)
     sp = sub.add_parser("meter", help="measure speed, memory and power"); with_config(sp)
     sp.add_argument("--run-dir"); sp.add_argument("--repeats", type=int, default=3)

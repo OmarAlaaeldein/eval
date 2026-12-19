@@ -32,7 +32,12 @@ def judge_string(cfg: RunConfig) -> str | None:
     return f"openai-api/{JUDGE_SERVICE}/{j['model']}"
 
 
-def run_inspect(spec: TaskSpec, cfg: RunConfig, out_dir: Path, task_override: Any = None) -> dict[str, Any]:
+def _as_inspect_id(x: str) -> str | int:
+    return int(x) if isinstance(x, str) and x.isdigit() else x
+
+
+def run_inspect(spec: TaskSpec, cfg: RunConfig, out_dir: Path, task_override: Any = None,
+                selection: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     from inspect_ai import eval as inspect_eval
 
     model = model_string(cfg)
@@ -58,7 +63,8 @@ def run_inspect(spec: TaskSpec, cfg: RunConfig, out_dir: Path, task_override: An
         model=model,
         model_roles=roles,
         task_args=task_args,
-        limit=spec.limit_for(cfg.tier),
+        limit=None if selection else spec.limit_for(cfg.tier),
+        sample_id=[_as_inspect_id(i["sample_id"]) for i in selection] if selection else None,
         log_dir=str(out_dir / "inspect_logs"),
         display="plain",
         max_connections=int(cfg.run.get("max_connections", 4)),
@@ -73,6 +79,7 @@ def run_inspect(spec: TaskSpec, cfg: RunConfig, out_dir: Path, task_override: An
         raise RuntimeError(f"Inspect run for {spec.id} ended with status {log.status}: {err}")
 
     samples: list[float] = []
+    sample_scores: dict[str, float] = {}
     for s in log.samples or []:
         if not s.scores:
             continue
@@ -80,6 +87,7 @@ def run_inspect(spec: TaskSpec, cfg: RunConfig, out_dir: Path, task_override: An
         v = sample_value(first.value, spec.sample)
         if v is not None:
             samples.append(v)
+            sample_scores[str(s.id)] = v
 
     metric_value = None
     if log.results and log.results.scores:
@@ -102,6 +110,7 @@ def run_inspect(spec: TaskSpec, cfg: RunConfig, out_dir: Path, task_override: An
         "raw": raw,
         "chance": spec.chance,
         "samples": samples or None,
+        "sample_scores": sample_scores or None,
         "stderr": None,
         "n": len(samples) if samples else (log.results.total_samples if log.results else None),
         "harness_metric": {spec.metric if isinstance(spec.metric, str) else "metric": metric_value},

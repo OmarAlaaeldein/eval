@@ -31,18 +31,26 @@ def _metric_keys(spec: TaskSpec) -> list[str]:
     return [spec.metric] if isinstance(spec.metric, str) else list(spec.metric)
 
 
-def run_lmeval(spec: TaskSpec, cfg: RunConfig, out_dir: Path) -> dict[str, Any]:
+def run_lmeval(spec: TaskSpec, cfg: RunConfig, out_dir: Path,
+               selection: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     import lm_eval
 
     completions = bool(cfg.endpoint.get("supports_completions"))
     name, margs = model_args(cfg, completions)
     tasks = [spec.task] if isinstance(spec.task, str) else list(spec.task)
 
+    chosen: dict[str, list[int]] | None = None
+    if selection:
+        chosen = {}
+        for item in selection:  # sample ids look like "<subtask>:<doc index>"
+            sub, _, idx = item["sample_id"].rpartition(":")
+            chosen.setdefault(sub, []).append(int(idx))
     out = lm_eval.simple_evaluate(
         model=name,
         model_args=margs,
         tasks=tasks,
-        limit=spec.limit_for(cfg.tier),
+        limit=None if chosen else spec.limit_for(cfg.tier),
+        samples=chosen,
         log_samples=True,
         apply_chat_template=not completions,
         random_seed=int(cfg.run.get("seed", 1234)),
@@ -68,12 +76,15 @@ def run_lmeval(spec: TaskSpec, cfg: RunConfig, out_dir: Path) -> dict[str, Any]:
                        if name != t and isinstance(v.get(k), (int, float))]
                 if sub:
                     values.append(mean(sub))
-        # per-sample values, when the metric is a plain per-sample field
-        base_metric = keys[0].partition(",")[0]
-        for s in out.get("samples", {}).get(t, []):
+
+    base_metric = keys[0].partition(",")[0]
+    sample_scores: dict[str, float] = {}
+    for sub, docs in (out.get("samples") or {}).items():  # leaf subtasks, including group members
+        for s in docs:
             v = s.get(base_metric)
             if isinstance(v, (int, float, bool)):
                 samples.append(float(v))
+                sample_scores[f"{sub}:{s.get('doc_id')}"] = float(v)
 
     if not values:
         raise RuntimeError(f"lm-eval returned none of {keys} for {tasks}; got {list(results)}")
@@ -94,6 +105,7 @@ def run_lmeval(spec: TaskSpec, cfg: RunConfig, out_dir: Path) -> dict[str, Any]:
         "raw": raw,
         "chance": spec.chance,
         "samples": samples if len(samples) >= 10 else None,
+        "sample_scores": sample_scores or None,
         "stderr": stderr,
         "n": len(samples) or None,
         "harness_metric": {"/".join(keys): raw},

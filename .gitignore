@@ -5,3 +5,4 @@ __pycache__/
 .venv/
 .env
 config/*.local.yaml
+data/question_index.csv

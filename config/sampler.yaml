@@ -1,0 +1,25 @@
+# Settings for `llmbench sample`. Weights are relative: they don't have to sum to 1.
+# Classes left out (or set to 0) are not sampled. See config/classes.yaml for the classes.
+total: 1000          # questions in the sample
+minimum: 25          # at least this many per weighted class, so each class score means something
+seed: 1234           # same index + same settings + same seed = same sample
+balance_tasks: true  # spread each class evenly across its tasks
+refill: true         # give places a class can't fill to the other classes, by weight
+tasks: []            # limit to these task ids (empty = every task in the index)
+
+weights:
+  programming: 3
+  math: 3
+  logic_reasoning: 2
+  science: 2
+  knowledge_humanities: 1
+  multilingual: 1
+  tool_use_agents: 2
+  long_context: 1
+  instruction_following: 1
+  structured_output: 1
+  grounding_rag: 1
+  factuality: 1
+  writing: 1
+  safety: 1
+  vision: 0

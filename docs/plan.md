@@ -34,6 +34,11 @@ Each phase ends with a check that must pass before the next starts.
 - [ ] Judge calibration set and agreement report
 - [ ] **Check:** local judge agreement with an API judge is published and acceptable
 
+## Weighted sampling (December 2026)
+
+- [x] Question classes, subject mapping, index builder, weighted sampler, per-class report
+- [ ] Build the full question index on a machine with internet access and check class counts
+
 ## Phase 5: Freshness and new areas
 
 - [x] Second wave of tasks (December 2026): RAG, factuality, summarization, writing, structured output,

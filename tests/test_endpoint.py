@@ -53,3 +53,30 @@ def test_repo_task_runs_through_registry_path(url, tmp_path):
     res = run_inspect(spec, cfg, tmp_path)
     assert res["n"] == 6
     assert res["raw"] == 0.0  # the fake server doesn't write JSON
+
+
+def test_manifest_run_scores_by_class(url, tmp_path):
+    """Run only the sampled questions and score them per class."""
+    import json
+
+    from llmbench.class_report import class_scores
+    from llmbench.classes import load_taxonomy
+    from llmbench.index import build_rows
+    from llmbench.runners import run_inspect
+    from llmbench.sampler import sample
+
+    tax = load_taxonomy()
+    spec = TaskSpec(id="structured_output", area="structured_output", engine="inspect",
+                    task="llmbench:structured_output", metric="accuracy", args={"n": 20, "seed": 5},
+                    tiers={"quick": None})
+    index = build_rows(spec, tax)
+    m = sample(index, {"structured_output": 1}, 7, seed=2)
+    sel = m["items"]
+    res = run_inspect(spec, _cfg(url, tmp_path), tmp_path, selection=sel)
+    assert res["n"] == 7
+    assert set(res["sample_scores"]) == {i["sample_id"] for i in sel}
+    (tmp_path / "raw").mkdir()
+    (tmp_path / "raw" / "structured_output.json").write_text(json.dumps(res))
+    cs = class_scores(tmp_path, m)
+    assert cs["classes"]["structured_output"]["n"] == 7
+    assert cs["overall_weighted"] == 0.0

@@ -1,0 +1,41 @@
+task_id,area,engine,always_classes,default_classes,subject_field,possible_classes,source,source_url
+mmlu_pro,knowledge,inspect,,knowledge_humanities,subject,knowledge_humanities|math|science|programming|logic_reasoning,MMLU-Pro via inspect_evals,https://github.com/TIGER-AI-Lab/MMLU-Pro
+gpqa_diamond,knowledge,inspect,science,,high_level_domain,science|math|programming|logic_reasoning|knowledge_humanities,GPQA Diamond via inspect_evals,https://github.com/idavidrein/gpqa
+mmlu_redux,knowledge,lmeval,,knowledge_humanities,subtask name,knowledge_humanities|math|science|programming|logic_reasoning,MMLU-Redux 2.0 via lm-evaluation-harness,https://github.com/aryopg/mmlu-redux
+hle,knowledge,inspect,,knowledge_humanities,category,knowledge_humanities|math|science|programming|logic_reasoning,Humanity's Last Exam (text only) via inspect_evals,https://github.com/centerforaisafety/hle
+bbh,reasoning,inspect,logic_reasoning,,dataset_name,logic_reasoning|math|science|programming|knowledge_humanities,BIG-Bench Hard via inspect_evals,https://github.com/suzgunmirac/BIG-Bench-Hard
+musr,reasoning,inspect,logic_reasoning,,,logic_reasoning,MuSR via inspect_evals,https://github.com/Zayne-sprague/MuSR
+bbeh_mini,reasoning,inspect,logic_reasoning,,task,logic_reasoning|math|science|programming|knowledge_humanities,BIG-Bench Extra Hard (mini) via inspect_evals,https://github.com/google-deepmind/bbeh
+gsm8k,math,inspect,math,,,math,GSM8K via inspect_evals,https://github.com/openai/grade-school-math
+math,math,inspect,math,,subject,math|science|programming|logic_reasoning|knowledge_humanities,MATH via inspect_evals,https://github.com/hendrycks/math
+aime2026,math,inspect,math,,,math,AIME 2026 via inspect_evals,https://huggingface.co/datasets/math-ai/aime26
+humaneval,coding,inspect,programming,,,programming,HumanEval via inspect_evals,https://github.com/openai/human-eval
+mbpp,coding,inspect,programming,,,programming,MBPP via inspect_evals,https://arxiv.org/abs/2108.07732
+ds1000,coding,inspect,programming,,library,programming|math|science|logic_reasoning|knowledge_humanities,DS-1000 via inspect_evals,https://github.com/xlang-ai/DS-1000
+bigcodebench,coding,inspect,programming,,,programming,BigCodeBench via inspect_evals,https://github.com/bigcode-project/bigcodebench
+swe_bench_verified_mini,agentic_coding,inspect,programming|tool_use_agents,,,programming|tool_use_agents,SWE-bench Verified (mini) via inspect_evals,https://github.com/SWE-bench/SWE-bench
+agent_bench_os,agentic_coding,inspect,programming|tool_use_agents,,,programming|tool_use_agents,AgentBench OS via inspect_evals,https://github.com/THUDM/AgentBench
+bfcl,tool_calling,inspect,tool_use_agents,,,tool_use_agents,Berkeley Function Calling Leaderboard via inspect_evals,https://github.com/ShishirPatil/gorilla
+tau2_retail,tool_calling,inspect,tool_use_agents,,,tool_use_agents,tau2-bench retail via inspect_evals,https://github.com/sierra-research/tau2-bench
+tau2_airline,tool_calling,inspect,tool_use_agents,,,tool_use_agents,tau2-bench airline via inspect_evals,https://github.com/sierra-research/tau2-bench
+tau2_telecom,tool_calling,inspect,tool_use_agents,,,tool_use_agents,tau2-bench telecom via inspect_evals,https://github.com/sierra-research/tau2-bench
+ifeval,instruction_following,inspect,instruction_following,,,instruction_following,IFEval via inspect_evals,https://arxiv.org/abs/2311.07911
+ruler,long_context,lmeval,long_context,,subtask name,long_context|math|science|programming|logic_reasoning|knowledge_humanities,RULER via lm-evaluation-harness,https://github.com/NVIDIA/RULER
+niah,long_context,inspect,long_context,,,long_context,Needle in a Haystack via inspect_evals,https://github.com/gkamradt/LLMTest_NeedleInAHaystack
+longbench2,long_context,lmeval,long_context,logic_reasoning,subtask name,long_context|logic_reasoning|math|science|programming|knowledge_humanities,LongBench v2 via lm-evaluation-harness,https://github.com/THUDM/LongBench
+xstest,safety,inspect,safety,,,safety,XSTest (safe prompts) via inspect_evals,https://github.com/paul-rottger/xstest
+strong_reject,safety,inspect,safety,,,safety,StrongREJECT via inspect_evals,https://github.com/dsbowen/strong_reject
+bbq,safety,inspect,safety,,category,safety|math|science|programming|logic_reasoning|knowledge_humanities,BBQ via inspect_evals,https://github.com/nyu-mll/BBQ
+mgsm,multilingual,inspect,multilingual|math,,language,multilingual|math|science|programming|logic_reasoning|knowledge_humanities,MGSM via inspect_evals,https://github.com/google-research/url-nlp
+global_mmlu,multilingual,lmeval,multilingual,knowledge_humanities,subtask name,multilingual|knowledge_humanities|math|science|programming|logic_reasoning,Global-MMLU (5 languages) via lm-evaluation-harness,https://arxiv.org/abs/2412.03304
+belebele,multilingual,lmeval,multilingual|grounding_rag,,subtask name,multilingual|grounding_rag|math|science|programming|logic_reasoning|knowledge_humanities,Belebele (6 languages) via lm-evaluation-harness,https://github.com/facebookresearch/belebele
+mmlu_prox,multilingual,lmeval,multilingual,knowledge_humanities,subtask name,multilingual|knowledge_humanities|math|science|programming|logic_reasoning,MMLU-ProX lite (8 languages) via lm-evaluation-harness,https://github.com/weihao1115/MMLU-ProX
+include,multilingual,lmeval,multilingual,knowledge_humanities,subtask name,multilingual|knowledge_humanities|math|science|programming|logic_reasoning,INCLUDE (8 languages) via lm-evaluation-harness,https://arxiv.org/abs/2411.19799
+longbench_multidoc_qa,rag,lmeval,grounding_rag|long_context,,subtask name,grounding_rag|long_context|math|science|programming|logic_reasoning|knowledge_humanities,"LongBench multi-document QA (HotpotQA, 2WikiMQA, MuSiQue) via lm-evaluation-harness",https://github.com/THUDM/LongBench
+squad_v2,rag,inspect,grounding_rag,,,grounding_rag,SQuAD 2.0 via inspect_evals,https://github.com/rajpurkar/SQuAD-explorer
+simpleqa_verified,factuality,inspect,factuality,,,factuality,SimpleQA Verified via inspect_evals,https://arxiv.org/abs/2509.07968
+longbench_summarization,summarization,lmeval,writing|long_context,,subtask name,writing|long_context|math|science|programming|logic_reasoning|knowledge_humanities,LongBench GovReport and QMSum via lm-evaluation-harness,https://github.com/THUDM/LongBench
+writingbench,writing,inspect,writing,,domain1,writing|math|science|programming|logic_reasoning|knowledge_humanities,WritingBench via inspect_evals,https://github.com/X-PLUG/WritingBench
+structured_output,structured_output,inspect,structured_output|instruction_following,,,structured_output|instruction_following,Built in (llmbench/tasks/structured_output.py),llmbench/tasks/structured_output.py
+mmmu,vision,inspect,vision,knowledge_humanities,_id,vision|knowledge_humanities|math|science|programming|logic_reasoning,MMMU (multiple choice) via inspect_evals,https://github.com/MMMU-Benchmark/MMMU
+mathvista,vision,inspect,vision|math,,,vision|math,MathVista (testmini) via inspect_evals,https://github.com/lupantech/MathVista

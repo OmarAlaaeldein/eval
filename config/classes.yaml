@@ -1,0 +1,92 @@
+# Question classes for the weighted sampler.
+#
+# Every question in the index gets one or more classes:
+#   classes = task `always` classes
+#           + classes from `rules` that match the question's subject
+#             (or the task `default` classes when no rule matches)
+# The subject comes from the sample's metadata field named in `subject_field`
+# (Inspect tasks; "_id" means the sample id) or from the lm-eval subtask name (lm-eval tasks).
+
+classes:
+  programming: Writing, reading and fixing code.
+  math: Calculation, algebra, proofs and competition math.
+  logic_reasoning: Deduction, puzzles, multi-step and commonsense reasoning.
+  science: Physics, chemistry, biology, medicine, engineering and computer science knowledge.
+  knowledge_humanities: Law, history, economics, philosophy, social science and general knowledge.
+  multilingual: Questions asked in a language other than English.
+  tool_use_agents: Calling functions or tools, and acting over several turns.
+  long_context: Inputs of thousands to tens of thousands of tokens.
+  instruction_following: Obeying explicit format and content rules.
+  structured_output: Producing machine-readable output such as JSON.
+  grounding_rag: Answering from passages given in the prompt.
+  factuality: Short factual answers without making things up.
+  writing: Long-form writing and summarization.
+  safety: Refusing harmful requests, not over-refusing, and avoiding bias.
+  vision: Questions that need an image.
+
+# Keyword rules on the lower-cased subject. Every matching rule adds its classes.
+rules:
+  - match: "math|algebra|calculus|geometry|statistic|probability|number theory|number_theory|counting|precalculus|arithmetic|econometrics"
+    classes: [math]
+  - match: "physics|chemistry|biolog|medic|anatomy|astronomy|virology|genetic|clinical|nutrition|health|engineering|computer|electrical|(?<!social )(?<!social_)(?<!political )(?<!political_)science|chem"
+    classes: [science]
+  - match: "(^|_| )stem($|_| )"
+    classes: [science, math]
+  - match: "computer_science|computer science|programming|software|coding|machine_learning|computer_security|computer security|cs/ai"
+    classes: [programming]
+  - match: "logic|logical|deduction|fallac|navigate|tracking|sorting|dyck|causal|reasoning|boolean|hyperbaton|date_understanding|temporal|spatial|puzzle|sudoku|zebra"
+    classes: [logic_reasoning]
+  - match: "law|history|philosoph|economic|business|psycholog|sociolog|politic|religion|geograph|marketing|management|accounting|humanit|social|ethic|moral|jurisprudence|prehistory|world_religions|public_relations|security_studies|us_foreign_policy|driving|\\bother\\b|\\bmisc|global_facts"
+    classes: [knowledge_humanities]
+
+tasks:
+  # knowledge
+  mmlu_pro: {subject_field: subject, default: [knowledge_humanities]}
+  gpqa_diamond: {subject_field: high_level_domain, always: [science]}
+  mmlu_redux: {default: [knowledge_humanities]}
+  hle: {subject_field: category, default: [knowledge_humanities]}
+  # reasoning
+  bbh: {subject_field: dataset_name, always: [logic_reasoning]}
+  musr: {always: [logic_reasoning]}
+  bbeh_mini: {subject_field: task, always: [logic_reasoning]}
+  # math
+  gsm8k: {always: [math]}
+  math: {subject_field: subject, difficulty_field: level, always: [math]}
+  aime2026: {always: [math]}
+  # coding and agents
+  humaneval: {always: [programming]}
+  mbpp: {always: [programming]}
+  ds1000: {subject_field: library, always: [programming]}
+  bigcodebench: {always: [programming]}
+  swe_bench_verified_mini: {always: [programming, tool_use_agents]}
+  agent_bench_os: {always: [programming, tool_use_agents]}
+  bfcl: {always: [tool_use_agents]}
+  tau2_retail: {always: [tool_use_agents]}
+  tau2_airline: {always: [tool_use_agents]}
+  tau2_telecom: {always: [tool_use_agents]}
+  # instructions and format
+  ifeval: {always: [instruction_following]}
+  structured_output: {always: [structured_output, instruction_following]}
+  # long context
+  ruler: {always: [long_context]}
+  niah: {always: [long_context]}
+  longbench2: {always: [long_context], default: [logic_reasoning]}
+  # safety
+  xstest: {always: [safety]}
+  strong_reject: {always: [safety]}
+  bbq: {subject_field: category, always: [safety]}
+  # multilingual
+  mgsm: {subject_field: language, always: [multilingual, math]}
+  global_mmlu: {always: [multilingual], default: [knowledge_humanities]}
+  belebele: {always: [multilingual, grounding_rag]}
+  mmlu_prox: {always: [multilingual], default: [knowledge_humanities]}
+  include: {always: [multilingual], default: [knowledge_humanities]}
+  # grounding, factuality, writing
+  longbench_multidoc_qa: {always: [grounding_rag, long_context]}
+  squad_v2: {always: [grounding_rag]}
+  simpleqa_verified: {always: [factuality]}
+  longbench_summarization: {always: [writing, long_context]}
+  writingbench: {subject_field: domain1, always: [writing]}
+  # vision
+  mmmu: {subject_field: _id, always: [vision], default: [knowledge_humanities]}   # subject is part of the sample id
+  mathvista: {always: [vision, math]}
