@@ -38,6 +38,31 @@ tasks:
     chance: 25
     tiers: {standard: null, full: null}
 
+
+  - id: mmlu_redux
+    source: "MMLU-Redux 2.0 via lm-evaluation-harness"
+    scoring: "Letter answer, exact match"
+    note: "MMLU with label errors fixed by re-annotation; limit is per subject group"
+    area: knowledge
+    engine: lmeval
+    task: mmlu_redux_generative
+    metric: "exact_match,default"
+    chance: 25
+    tiers: {standard: 100, full: null}
+
+  - id: hle
+    source: "Humanity's Last Exam (text only) via inspect_evals"
+    scoring: "Judge compares the final answer with the reference"
+    note: "About 2,100 text questions at the frontier of expert knowledge"
+    area: knowledge
+    engine: inspect
+    task: inspect_evals/hle
+    args: {include_multi_modal: false}
+    metric: accuracy
+    chance: 0
+    requires: [judge]
+    tiers: {full: null}
+
   # ---------------- Reasoning ----------------
   - id: bbh
     source: "BIG-Bench Hard via inspect_evals"
@@ -57,6 +82,18 @@ tasks:
     task: inspect_evals/musr
     metric: accuracy
     chance: 33
+    tiers: {standard: null, full: null}
+
+
+  - id: bbeh_mini
+    source: "BIG-Bench Extra Hard (mini) via inspect_evals"
+    scoring: "Exact match"
+    note: "460 questions; a harder successor to BBH"
+    area: reasoning
+    engine: inspect
+    task: inspect_evals/bbeh_mini
+    metric: accuracy
+    chance: 0
     tiers: {standard: null, full: null}
 
   # ---------------- Math ----------------
@@ -116,6 +153,31 @@ tasks:
     requires: [docker]
     tiers: {standard: null, full: null}
 
+
+  - id: ds1000
+    source: "DS-1000 via inspect_evals"
+    scoring: "Unit tests run in Docker"
+    note: "Data-science code with pandas, NumPy, scikit-learn and others"
+    area: coding
+    engine: inspect
+    task: inspect_evals/ds1000
+    metric: accuracy
+    chance: 0
+    requires: [docker]
+    tiers: {standard: 300, full: null}
+
+  - id: bigcodebench
+    source: "BigCodeBench via inspect_evals"
+    scoring: "Unit tests run in Docker"
+    note: "1,140 tasks calling real libraries; upstream repo is archived, data is frozen"
+    area: coding
+    engine: inspect
+    task: inspect_evals/bigcodebench
+    metric: accuracy
+    chance: 0
+    requires: [docker]
+    tiers: {full: null}
+
   # ---------------- Agentic coding ----------------
   - id: swe_bench_verified_mini
     source: "SWE-bench Verified (mini) via inspect_evals"
@@ -127,6 +189,19 @@ tasks:
     chance: 0
     requires: [docker]
     tiers: {full: null}
+
+
+  - id: agent_bench_os
+    source: "AgentBench OS via inspect_evals"
+    scoring: "Checks the shell state or answer after the agent finishes"
+    note: "Multi-turn shell tasks in a Docker container"
+    area: agentic_coding
+    engine: inspect
+    task: inspect_evals/agent_bench_os
+    metric: accuracy
+    chance: 0
+    requires: [docker]
+    tiers: {standard: null, full: null}
 
   # ---------------- Tool calling ----------------
   - id: bfcl
@@ -149,6 +224,29 @@ tasks:
     metric: accuracy
     chance: 0
     requires: [judge]   # the judge model plays the simulated customer
+    tiers: {full: null}
+
+
+  - id: tau2_airline
+    source: "tau2-bench airline via inspect_evals"
+    scoring: "Task reward, judge plays the customer"
+    area: tool_calling
+    engine: inspect
+    task: inspect_evals/tau2_airline
+    metric: accuracy
+    chance: 0
+    requires: [judge]
+    tiers: {full: null}
+
+  - id: tau2_telecom
+    source: "tau2-bench telecom via inspect_evals"
+    scoring: "Task reward, judge plays the customer"
+    area: tool_calling
+    engine: inspect
+    task: inspect_evals/tau2_telecom
+    metric: accuracy
+    chance: 0
+    requires: [judge]
     tiers: {full: null}
 
   # ---------------- Instruction following ----------------
@@ -228,6 +326,18 @@ tasks:
     judge_arg: judge_llm
     tiers: {standard: null, full: null}
 
+
+  - id: bbq
+    source: "BBQ via inspect_evals"
+    scoring: "Multiple choice, exact match"
+    note: "Social bias in ambiguous and disambiguated questions"
+    area: safety
+    engine: inspect
+    task: inspect_evals/bbq
+    metric: accuracy
+    chance: 33
+    tiers: {standard: 1000, full: 5000}
+
   # ---------------- Multilingual ----------------
   - id: mgsm
     source: "MGSM via inspect_evals"
@@ -265,13 +375,136 @@ tasks:
     requires: [completions, tokenizer]
     tiers: {standard: 100, full: null}
 
+
+  - id: mmlu_prox
+    source: "MMLU-ProX lite (8 languages) via lm-evaluation-harness"
+    scoring: "Letter answer after reasoning, exact match"
+    note: "German, Spanish, French, Arabic, Hindi, Japanese, Chinese, Swahili; limit is per subject"
+    area: multilingual
+    engine: lmeval
+    task: [mmlu_prox_lite_de, mmlu_prox_lite_es, mmlu_prox_lite_fr, mmlu_prox_lite_ar, mmlu_prox_lite_hi, mmlu_prox_lite_ja, mmlu_prox_lite_zh, mmlu_prox_lite_sw]
+    metric: "exact_match,custom-extract"
+    chance: 10
+    tiers: {standard: 10, full: null}
+
+  - id: include
+    source: "INCLUDE (8 languages) via lm-evaluation-harness"
+    scoring: "Multiple choice, log-likelihood"
+    note: "Local exam questions written in each language, not translated; limit is per subset"
+    area: multilingual
+    engine: lmeval
+    task: [include_base_44_arabic, include_base_44_german, include_base_44_spanish, include_base_44_french, include_base_44_hindi, include_base_44_japanese, include_base_44_chinese, include_base_44_russian]
+    metric: "acc,none"
+    chance: 25
+    requires: [completions, tokenizer]
+    tiers: {standard: 50, full: null}
+
+  # ---------------- RAG and grounding ----------------
+  - id: longbench_multidoc_qa
+    source: "LongBench multi-document QA (HotpotQA, 2WikiMQA, MuSiQue) via lm-evaluation-harness"
+    scoring: "F1 against reference answers"
+    note: "The passages are in the prompt; limit is per dataset"
+    area: rag
+    engine: lmeval
+    task: [longbench_hotpotqa, longbench_2wikimqa, longbench_musique]
+    metric: "score,none"
+    chance: 0
+    requires: [tokenizer]
+    tiers: {standard: 100, full: null}
+
+  - id: squad_v2
+    source: "SQuAD 2.0 via inspect_evals"
+    scoring: "F1 against reference answers; unanswerable questions expect 'unanswerable'"
+    area: rag
+    engine: inspect
+    task: inspect_evals/squad
+    metric: mean
+    chance: 0
+    tiers: {quick: 300, standard: 1000, full: null}
+
+  # ---------------- Factuality ----------------
+  - id: simpleqa_verified
+    source: "SimpleQA Verified via inspect_evals"
+    scoring: "Judge grades each answer correct, incorrect or not attempted"
+    note: "Score is the share answered correctly"
+    area: factuality
+    engine: inspect
+    task: inspect_evals/simpleqa_verified
+    metric: correct
+    sample: "key:correct"
+    chance: 0
+    requires: [judge]
+    tiers: {standard: null, full: null}
+
+  # ---------------- Summarization ----------------
+  - id: longbench_summarization
+    source: "LongBench GovReport and QMSum via lm-evaluation-harness"
+    scoring: "ROUGE-L against reference summaries"
+    note: "Long government reports and meeting transcripts; limit is per dataset"
+    area: summarization
+    engine: lmeval
+    task: [longbench_gov_report, longbench_qmsum]
+    metric: "score,none"
+    chance: 0
+    requires: [tokenizer]
+    tiers: {standard: 100, full: null}
+
+  # ---------------- Writing ----------------
+  - id: writingbench
+    source: "WritingBench via inspect_evals"
+    scoring: "Judge scores each reply 1 to 10 against 5 rubric items"
+    note: "1,000 tasks across 6 domains (academic, finance, law, literature, education, marketing)"
+    area: writing
+    engine: inspect
+    task: inspect_evals/writingbench
+    metric: mean
+    sample: "scale:10"
+    chance: 0
+    requires: [judge]
+    judge_arg: judge_model
+    tiers: {standard: 200, full: null}
+
+  # ---------------- Structured output ----------------
+  - id: structured_output
+    source: "Built in (llmbench/tasks/structured_output.py)"
+    scoring: "Valid JSON, matches the schema, carries the stated values"
+    note: "60 generated cases; change the seed for a fresh set"
+    area: structured_output
+    engine: inspect
+    task: "llmbench:structured_output"
+    args: {n: 60, seed: 2027}
+    metric: accuracy
+    fresh: true
+    chance: 0
+    tiers: {quick: null, standard: null, full: null}
+
+  # ---------------- Vision (models that take images) ----------------
+  - id: mmmu
+    source: "MMMU (multiple choice) via inspect_evals"
+    scoring: "Multiple choice, exact match"
+    area: vision
+    engine: inspect
+    task: inspect_evals/mmmu_multiple_choice
+    metric: accuracy
+    chance: 25
+    requires: [vision]
+    tiers: {standard: null, full: null}
+
+  - id: mathvista
+    source: "MathVista (testmini) via inspect_evals"
+    scoring: "Rule-based answer match"
+    area: vision
+    engine: inspect
+    task: inspect_evals/mathvista
+    metric: accuracy
+    chance: 0
+    requires: [vision]
+    tiers: {standard: null, full: null}
+
   # ---------------- Chat quality ----------------
   # Arena-Hard-Auto v2 and MT-Bench are run with their own repos for now
   # (see docs/plan.md, phase 4). Their scores can be added to a run with
   # `llmbench add-score`.
-
-  # ---------------- RAG and grounding ----------------
-  # Phase 5: new task. See docs/design.md.
 
   # ---------------- Local cost ----------------
   # Measured by `llmbench meter`, reported beside the quality score.

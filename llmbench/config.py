@@ -24,6 +24,11 @@ AREAS = [
     "safety",
     "multilingual",
     "rag",
+    "factuality",
+    "summarization",
+    "writing",
+    "structured_output",
+    "vision",
 ]
 
 
@@ -39,7 +44,12 @@ AREA_DESCRIPTIONS = {
     "chat_quality": "Open-ended answers judged against a strong baseline (external for now).",
     "safety": "Refusing harmful requests without refusing harmless ones.",
     "multilingual": "Math, knowledge and reading comprehension in languages other than English.",
-    "rag": "Answering from supplied documents with correct citations (planned).",
+    "rag": "Answering from passages given in the prompt, and saying so when they hold no answer.",
+    "factuality": "Short factual questions answered correctly, without making things up.",
+    "summarization": "Summarizing long reports and meeting transcripts (ROUGE against references).",
+    "writing": "Long-form writing across professional and creative domains, judged against per-task rubrics.",
+    "structured_output": "Returning JSON that matches a given schema and the stated facts exactly.",
+    "vision": "Reasoning over images, charts and diagrams (only for models that take images).",
 }
 
 
@@ -105,6 +115,8 @@ class RunConfig:
             have.add("completions")
         if self.endpoint.get("tokenizer"):
             have.add("tokenizer")
+        if self.endpoint.get("supports_vision"):
+            have.add("vision")
         return have - set(self.raw.get("skip_requirements") or [])
 
 

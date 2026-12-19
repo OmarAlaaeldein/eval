@@ -124,8 +124,9 @@ def task_table(specs: list) -> str:
     lines = [
         f"**{len(specs)} tasks in {len(by_area)} scored areas.** "
         f"Quick tier runs {counts['quick']} of them, standard {counts['standard']}, full all {counts['full']}. "
-        "Chat quality is added from external tools for now, RAG is planned, and local cost "
-        "(speed, memory, power) is measured separately and never mixed into the score.",
+        "Vision tasks run only for models that take images. Chat quality is added from external tools for now "
+        "(`llmbench add-score`), and local cost (speed, memory, power) is measured separately and never mixed "
+        "into the score.",
         "",
         "Numbers in brackets are how many questions the tier samples from that task; \"all\" means the full set.",
         "",

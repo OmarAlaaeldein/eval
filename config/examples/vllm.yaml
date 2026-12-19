@@ -22,6 +22,8 @@ endpoint:
   # Set when the server exposes /v1/completions with logprobs (vLLM, llama.cpp).
   # Tasks marked "completions" are skipped when this is false.
   supports_completions: true
+  # Set when the model takes images (vision tasks are skipped otherwise).
+  supports_vision: false
   max_tokens: 4096
   temperature: 0.0
 
@@ -44,7 +46,7 @@ judge:
   model: ""                  # e.g. Qwen/Qwen3-32B
   api_key: local
 
-# Skip tasks that need these (docker | judge | completions | tokenizer)
+# Skip tasks that need these (docker | judge | completions | tokenizer | vision)
 skip_requirements: []
 # Run only these task ids (empty = all tasks in the tier)
 only: []

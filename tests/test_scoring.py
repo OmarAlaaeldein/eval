@@ -49,3 +49,8 @@ def test_aggregate_equal_weight_per_area():
     assert agg["fresh_vs_static"]["fresh"] == pytest.approx(50)
     a2 = next(t for t in agg["tasks"] if t["id"] == "a2")
     assert math.isnan(a2["ci"][0])
+
+
+def test_scale_rule():
+    assert sample_value(7, "scale:10") == 0.7
+    assert sample_value(12, "scale:10") == 1.0

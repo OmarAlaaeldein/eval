@@ -37,15 +37,24 @@ def run_inspect(spec: TaskSpec, cfg: RunConfig, out_dir: Path, task_override: An
 
     model = model_string(cfg)
     judge = judge_string(cfg)
-    roles = {"grader": judge, "user": judge} if judge else None
+    # One judge fills every judging role: graders, a second grader (HLE), and tau2's simulated customer.
+    roles = {"grader": judge, "grader_2": judge, "user": judge} if judge else None
 
     task_args = dict(spec.args)
     if spec.judge_arg and judge:
         task_args[spec.judge_arg] = judge
 
     ep = cfg.endpoint
+    task_obj: Any = task_override
+    if task_obj is None and isinstance(spec.task, str) and spec.task.startswith("llmbench:"):
+        # tasks shipped in this repo, e.g. "llmbench:structured_output"
+        import importlib
+
+        name = spec.task.split(":", 1)[1]
+        task_obj = getattr(importlib.import_module(f"llmbench.tasks.{name}"), name)(**task_args)
+        task_args = {}
     logs = inspect_eval(
-        task_override if task_override is not None else spec.task,
+        task_obj if task_obj is not None else spec.task,
         model=model,
         model_roles=roles,
         task_args=task_args,

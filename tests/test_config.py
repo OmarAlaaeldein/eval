@@ -28,6 +28,7 @@ def test_full_tier_with_everything_runs_all_tasks():
     raw["run"]["tier"] = "full"
     raw["judge"] = {"base_url": "http://x/v1", "model": "j"}
     raw["endpoint"]["supports_completions"] = True
+    raw["endpoint"]["supports_vision"] = True
     run, skipped = plan(RunConfig(raw), load_tasks())
     assert not skipped
     assert len(run) == len(load_tasks())

@@ -36,8 +36,12 @@ Each phase ends with a check that must pass before the next starts.
 
 ## Phase 5: Freshness and new areas
 
+- [x] Second wave of tasks (December 2026): RAG, factuality, summarization, writing, structured output,
+      vision, plus harder sets in existing areas. See docs/candidates.md
 - [ ] Private held-out split and canary strings
-- [ ] Date-filtered coding set
-- [ ] RAG task: fixed corpus, questions, answer and citation scoring
+- [ ] Date-filtered coding set (LiveCodeBench Pro once its license is clear)
+- [ ] RAG task with citation scoring over a fixed corpus (MultiHop-RAG or FACTS Grounding, custom task)
+- [ ] Translation task (WMT24++, custom task scored with chrF)
+- [ ] IFBench and Arena-Hard-Auto v2 as thin wrappers over their own scorers
 - [ ] Small dashboard over results/
 - [ ] **Check:** fresh and static scores reported side by side
