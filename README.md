@@ -8,28 +8,99 @@ random guessing scores 0, and reports one score per area plus an overall score, 
 measured on your own hardware.
 
 Status: **phase 1 to 2 of the build plan** (see [docs/plan.md](docs/plan.md)). The runners, scoring,
-report and speed meter work and are tested against a fake server; the task list has not yet been
+report and speed meter work and are tested against a stand-in server; the task list has not yet been
 run end to end against a real model.
 
 ## Quick start
 
-You need Python 3.10+ and a model server. Nothing else: no Docker, no judge model, no game engine.
+You need Python 3.10 or newer and a model server running on your computer (Ollama, LM Studio,
+llama.cpp, vLLM, or anything that speaks the OpenAI API). Nothing else: no Docker, no judge
+model, no game engine, no config file to edit.
 
 ```bash
+git clone https://github.com/OmarAlaaeldein/eval.git && cd eval   # private: needs access
+python -m venv .venv && source .venv/bin/activate                 # Windows: .venv\Scripts\activate
 pip install -e .
-ollama pull llama3.1:8b                              # or start vLLM, llama.cpp, LM Studio...
-cp config/examples/ollama.yaml config/my-model.local.yaml   # edit endpoint and model name
-llmbench run -c config/my-model.local.yaml           # report in results/<name>-<time>/report.md
+llmbench check                  # finds your server and model, sends one test question
+llmbench run --tier offline     # 3 tasks, no downloads: a short first run
+llmbench run                    # the quick tier: 10 tasks
 ```
 
-- `llmbench run --tier offline` runs only the three tasks whose data ships with this repo (no
-  downloads): a quick way to check that your server answers and scoring works.
-- The default `quick` tier downloads its datasets from Hugging Face on first use.
-- Tasks that need something you haven't set up are skipped with a one-line note, never an error.
-  `llmbench plan -c <config>` lists what will run and why anything is skipped.
+The report lands in `results/<model>-<date>-<time>/report.md`.
 
-Other commands: `llmbench meter` (speed and memory), `llmbench compare` (runs side by side),
-`llmbench tasks` (every task), `llmbench sample` (weighted sample by class, below).
+`llmbench check` looks for a server on the usual ports (Ollama 11434, LM Studio 1234, llama.cpp 8080,
+vLLM 8000, SGLang 30000). If the server has one model, that one is used. If it has several, it lists
+them and asks you to pick one with `--model`. When something is wrong (server not running, wrong
+model name, wrong address, API key needed), it says what to do, and `llmbench run` stops before
+running anything.
+
+### Your server
+
+Copy the lines for the server you use. Every command takes `--model`, `--base-url` and `--api-key`.
+
+**Ollama**
+
+```bash
+ollama pull llama3.1:8b
+llmbench run --model llama3.1:8b
+```
+
+On GPUs with less than 24 GB, Ollama uses a 4k context window by default, which cuts long-context
+tasks short. For a fair score, set it to 32k with the context slider in the Ollama app's settings,
+or start it with `OLLAMA_CONTEXT_LENGTH=32768 ollama serve`.
+
+**LM Studio**: load a model, open the Developer tab and turn on the server, then:
+
+```bash
+llmbench check                       # lists the model names LM Studio offers
+llmbench run --model <name from the list>
+```
+
+**llama.cpp**
+
+```bash
+llama-server -m path/to/model.gguf --port 8080 -c 32768
+llmbench run --base-url http://localhost:8080/v1
+```
+
+**vLLM**
+
+```bash
+vllm serve Qwen/Qwen2.5-7B-Instruct --port 8000
+llmbench run --base-url http://localhost:8000/v1 --model Qwen/Qwen2.5-7B-Instruct
+```
+
+**Another computer or a hosted API**
+
+```bash
+llmbench run --base-url http://192.168.1.20:11434/v1 --model llama3.1:8b
+llmbench run --base-url https://api.example.com/v1 --model some-model --api-key "$MY_KEY"
+```
+
+`http://host:port` without `/v1` works too: llmbench adds it.
+
+### Saving your settings
+
+Instead of flags you can set environment variables once per terminal:
+
+```bash
+export LLMBENCH_BASE_URL=http://localhost:8080/v1   # Windows PowerShell: $env:LLMBENCH_BASE_URL="..."
+export LLMBENCH_MODEL=my-model
+export LLMBENCH_API_KEY=...                          # only if your server needs one
+```
+
+For more control (judge model, Docker, setup facts recorded with each result), copy a file from
+`config/examples/`, edit it, and pass it with `-c`, e.g. `llmbench run -c config/my-model.yaml`.
+Flags and environment variables still win over the file.
+
+### Good to know
+
+- The quick tier downloads its datasets from Hugging Face the first time, then reuses them.
+- Tasks that need something you haven't set up are skipped with a one-line note, never an error.
+  `llmbench plan` lists what will run and why anything is skipped.
+- A run that stops halfway can continue: `llmbench run --resume results/<folder>`.
+- Other commands: `llmbench meter` (speed and memory), `llmbench compare` (runs side by side),
+  `llmbench tasks` (every task), `llmbench sample` (weighted sample by class, below).
 
 ## Tiers
 
@@ -40,7 +111,8 @@ Other commands: `llmbench meter` (speed and memory), `llmbench compare` (runs si
 
 ## Optional extras
 
-Off by default. Turn them on in your config; tasks that need them are skipped until you do.
+Off by default. Turn them on in a config file (copy one from `config/examples/` and pass it with
+`-c`); tasks that need them are skipped until you do.
 
 | Extra | How to turn it on | Unlocks |
 | --- | --- | --- |

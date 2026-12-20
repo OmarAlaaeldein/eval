@@ -1,7 +1,7 @@
-# Copy this file (e.g. to config/my-model.yaml) and edit it for each model you test.
+# Copy this file (e.g. to config/my-model.yaml), edit it, and run: llmbench run -c config/my-model.yaml
 
 run:
-  name: llama3.1-8b-bf16-vllm          # used in the results folder name
+  name: qwen2.5-7b-bf16-vllm          # used in the results folder name
   tier: standard              # quick | standard | full
   output_dir: results
   seed: 1234
@@ -15,10 +15,10 @@ run:
 #   SGLang     base_url: http://localhost:30000/v1
 endpoint:
   base_url: http://localhost:8000/v1
-  model: meta-llama/Llama-3.1-8B-Instruct       # the name your server expects
+  model: Qwen/Qwen2.5-7B-Instruct       # the name your server expects
   api_key: local             # most local servers ignore it
   # Hugging Face tokenizer for lm-eval tasks that need one (RULER, log-likelihood tasks)
-  tokenizer: meta-llama/Llama-3.1-8B-Instruct
+  tokenizer: Qwen/Qwen2.5-7B-Instruct
   # Set when the server exposes /v1/completions with logprobs (vLLM, llama.cpp).
   # Tasks marked "completions" are skipped when this is false.
   supports_completions: true

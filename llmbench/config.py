@@ -164,13 +164,30 @@ def hint(req: str, spec: "TaskSpec") -> str:
     return HINTS.get(req, f"needs {req}")
 
 
-def load_run_config(path: str | Path) -> RunConfig:
-    with open(path, encoding="utf-8") as f:
+DEFAULT_CONFIG = REPO_ROOT / "config" / "default.yaml"
+
+
+def resolve_config_path(path: str | Path | None) -> Path:
+    """A config path as given, else relative to the repo, so commands work from any folder."""
+    if not path:
+        return DEFAULT_CONFIG
+    p = Path(path)
+    if p.exists() or p.is_absolute():
+        return p
+    alt = REPO_ROOT / p
+    return alt if alt.exists() else p
+
+
+def load_run_config(path: str | Path | None = None) -> RunConfig:
+    p = resolve_config_path(path)
+    if not p.exists():
+        raise FileNotFoundError(f"Config file not found: {p}")
+    with open(p, encoding="utf-8") as f:
         return RunConfig(yaml.safe_load(f) or {})
 
 
 def load_tasks(path: str | Path = DEFAULT_TASKS) -> list[TaskSpec]:
-    with open(path, encoding="utf-8") as f:
+    with open(resolve_config_path(path), encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
     specs = []
     for t in data.get("tasks", []):

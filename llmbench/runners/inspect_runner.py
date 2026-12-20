@@ -12,7 +12,7 @@ from ..scoring import sample_value, to_float
 
 # Inspect's "openai-api/<service>/<model>" provider reads <SERVICE>_BASE_URL and
 # <SERVICE>_API_KEY, so the model under test and the judge get separate services.
-MODEL_SERVICE = "llmbench"
+MODEL_SERVICE = "llmbenchmodel"  # not "llmbench": LLMBENCH_BASE_URL is the user-facing setting
 JUDGE_SERVICE = "llmbenchjudge"
 
 

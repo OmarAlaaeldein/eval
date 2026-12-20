@@ -51,8 +51,10 @@ class Handler(BaseHTTPRequestHandler):
         req = json.loads(self.rfile.read(length) or b"{}")
         if not self.path.rstrip("/").endswith("/chat/completions"):
             return self._json({"error": "not found"}, 404)
-        text = answer(req.get("messages", []))
         model = req.get("model", "fake")
+        if model == "missing-model":  # behaves like Ollama for a model that isn't pulled
+            return self._json({"error": {"message": f'model "{model}" not found, try pulling it first'}}, 404)
+        text = answer(req.get("messages", []))
         if req.get("stream"):
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")

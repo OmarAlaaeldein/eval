@@ -5,17 +5,6 @@ import pytest
 from llmbench.config import RunConfig, TaskSpec
 from llmbench.meter import run_meter
 
-from .fake_server import start
-
-
-@pytest.fixture(scope="module")
-def url():
-    # One server for the module: Inspect reuses its HTTP client per model name within a process.
-    srv, base = start()
-    yield base
-    srv.shutdown()
-
-
 def _cfg(base_url: str, tmp_path) -> RunConfig:
     return RunConfig({
         "run": {"name": "test", "tier": "quick", "output_dir": str(tmp_path), "max_connections": 2},

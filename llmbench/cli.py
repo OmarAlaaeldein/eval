@@ -26,8 +26,42 @@ def _versions() -> dict[str, str]:
     return out
 
 
-def cmd_plan(args: argparse.Namespace) -> int:
+def _load(args: argparse.Namespace):
+    """Load the config and apply --base-url/--model/--api-key and LLMBENCH_* environment variables."""
+    from .endpoint import apply_overrides
+
     cfg = load_run_config(args.config)
+    apply_overrides(cfg, getattr(args, "base_url", None), getattr(args, "model", None), getattr(args, "api_key", None))
+    if getattr(args, "tier", None):
+        cfg.raw.setdefault("run", {})["tier"] = args.tier
+    return cfg
+
+
+def _connect(cfg) -> bool:
+    """Find the server and model and send one test request. Prints a fix-it message on failure."""
+    from .endpoint import EndpointError, resolve
+
+    try:
+        resolve(cfg)
+        return True
+    except EndpointError as e:
+        print(f"\n{e}\n", file=sys.stderr)
+        print("Nothing was run. `llmbench check` repeats this test on its own.", file=sys.stderr)
+        return False
+
+
+def cmd_check(args: argparse.Namespace) -> int:
+    cfg = _load(args)
+    if not _connect(cfg):
+        return 2
+    ep = cfg.endpoint
+    print(f"Ready. Next: llmbench run --model {ep['model']}" + (f" --base-url {ep['base_url']}" if args.base_url else "")
+          + "   (add --tier offline for a short first run)")
+    return 0
+
+
+def cmd_plan(args: argparse.Namespace) -> int:
+    cfg = _load(args)
     tier = args.tier or cfg.tier
     run, skipped = plan(cfg, load_tasks(args.tasks), tier)
     print(f"Tier {tier}: {len(run)} tasks to run")
@@ -52,9 +86,12 @@ def _new_run_dir(cfg) -> Path:
 def cmd_run(args: argparse.Namespace) -> int:
     from .runners import run_inspect, run_lmeval
 
-    cfg = load_run_config(args.config)
-    if args.tier:
-        cfg.raw.setdefault("run", {})["tier"] = args.tier
+    cfg = _load(args)
+    if not args.no_check and not _connect(cfg):
+        return 2
+    if not (cfg.endpoint.get("base_url") and cfg.endpoint.get("model")):
+        print("With --no-check, give --base-url and --model (or set them in the config).", file=sys.stderr)
+        return 2
     run, skipped = plan(cfg, load_tasks(args.tasks))
     manifest = None
     if args.manifest:
@@ -118,7 +155,9 @@ def cmd_run(args: argparse.Namespace) -> int:
 def cmd_meter(args: argparse.Namespace) -> int:
     from .meter import run_meter
 
-    cfg = load_run_config(args.config)
+    cfg = _load(args)
+    if not _connect(cfg):
+        return 2
     res = run_meter(cfg, repeats=args.repeats, max_tokens=args.max_tokens)
     text = json.dumps(res, indent=2)
     if args.run_dir:
@@ -135,7 +174,9 @@ def cmd_smoke(args: argparse.Namespace) -> int:
     from .runners import run_inspect
     from .tasks.smoke import smoke
 
-    cfg = load_run_config(args.config)
+    cfg = _load(args)
+    if not _connect(cfg):
+        return 2
     spec = TaskSpec(id="smoke", area="math", engine="inspect", task="smoke", metric="accuracy",
                     tiers={cfg.tier: None})
     out = Path(cfg.run.get("output_dir", "results")) / "smoke"
@@ -237,12 +278,18 @@ def main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     def with_config(sp: argparse.ArgumentParser) -> None:
-        sp.add_argument("-c", "--config", default="config/default.yaml")
+        sp.add_argument("-c", "--config", help="YAML settings file (default: config/default.yaml)")
         sp.add_argument("--tasks", default=str(DEFAULT_TASKS))
-        sp.add_argument("--tier", help="override the config's tier: offline | quick | standard | full")
+        sp.add_argument("--tier", help="offline | quick | standard | full (default: quick)")
+        sp.add_argument("-m", "--model", help="model name your server expects (default: its only model)")
+        sp.add_argument("--base-url", help="server URL, e.g. http://localhost:11434/v1 (default: look on the usual ports)")
+        sp.add_argument("--api-key", help="API key, if your server needs one")
 
+    sp = sub.add_parser("check", help="find the model server and send it one test request"); with_config(sp)
+    sp.set_defaults(f=cmd_check)
     sp = sub.add_parser("plan", help="list the tasks a config would run"); with_config(sp); sp.set_defaults(f=cmd_plan)
     sp = sub.add_parser("run", help="run the benchmark"); with_config(sp)
+    sp.add_argument("--no-check", action="store_true", help="skip the connection test before the run")
     sp.add_argument("--resume", help="existing run folder to continue")
     sp.add_argument("--manifest", help="sample manifest from `llmbench sample`; runs exactly those questions")
     sp.set_defaults(f=cmd_run)

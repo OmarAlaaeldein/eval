@@ -30,6 +30,7 @@ def test_full_tier_with_everything_runs_all_tasks():
     raw["judge"] = {"base_url": "http://x/v1", "model": "j"}
     raw["endpoint"]["supports_completions"] = True
     raw["endpoint"]["supports_vision"] = True
+    raw["endpoint"]["tokenizer"] = "Qwen/Qwen2.5-7B-Instruct"
     raw["enable"] = ["docker"]
     run, skipped = plan(RunConfig(raw), load_tasks())
     assert all(any(r.startswith("pkg:") for r in s.requires) for s, _ in skipped)
