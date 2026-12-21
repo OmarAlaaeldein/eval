@@ -110,8 +110,11 @@ def compare(run_dirs: list[Path]) -> str:
     return "\n".join(rows) + "\n"
 
 
-def task_table(specs: list) -> str:
-    """Markdown summary of the task registry: counts, areas and every task."""
+def task_table(specs: list, link_base: str = "") -> str:
+    """Markdown summary of the task registry: counts, areas and every task.
+
+    link_base is put before repo-relative source links, e.g. "../" for a page in docs/.
+    """
     from .config import AREA_DESCRIPTIONS, AREAS
 
     by_area: dict[str, list] = {}
@@ -162,6 +165,7 @@ def task_table(specs: list) -> str:
             n += 1
             needs = ", ".join(s.requires) or "-"
             fresh = " (fresh)" if s.fresh else ""
-            src = f"[{s.source}]({s.source_url})" if s.source_url else s.source
+            url = s.source_url if "://" in s.source_url else link_base + s.source_url
+            src = f"[{s.source}]({url})" if s.source_url else s.source
             lines.append(f"| {n} | {s.id}{fresh} | {area} | {src} | {s.scoring} | {needs} | {tier_cell(s)} | {s.note or '-'} |")
     return "\n".join(lines) + "\n"

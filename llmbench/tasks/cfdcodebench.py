@@ -92,6 +92,6 @@ def cfd_field_scorer(timeout: int = 600):
 
 @task
 def cfdcodebench(timeout: int = 600, sandbox: str = "docker") -> Task:
-    """sandbox="local" runs the model's code directly on this machine (opt-in, see README)."""
+    """sandbox="local" runs the model's code directly on this machine (opt-in, see docs/extras.md)."""
     return Task(dataset=MemoryDataset(load_samples()), solver=generate(),
                 scorer=cfd_field_scorer(timeout), sandbox=SANDBOX if sandbox == "docker" else sandbox)

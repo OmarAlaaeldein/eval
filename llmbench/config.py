@@ -158,7 +158,7 @@ def requirement_met(req: str, have: set[str], spec: "TaskSpec") -> bool:
 
 def hint(req: str, spec: "TaskSpec") -> str:
     if req.startswith("pkg:"):
-        return f"needs the optional package {req[4:]} (see README)"
+        return f"needs the optional package {req[4:]} (see docs/extras.md)"
     if req == "docker" and spec.local_ok:
         return HINTS["docker_or_local"]
     return HINTS.get(req, f"needs {req}")

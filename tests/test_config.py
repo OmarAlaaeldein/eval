@@ -58,14 +58,14 @@ def test_local_code_opt_in_only_unlocks_local_ok_tasks():
     assert all(cfg.runs_locally(s) for s in run if "docker" in s.requires)
 
 
-def test_readme_task_table_matches_registry():
+def test_task_table_matches_registry():
     from llmbench.report import task_table
 
-    readme = (ROOT / "README.md").read_text()
+    readme = (ROOT / "docs" / "tasks.md").read_text()
     start, end = "<!-- tasks:start -->", "<!-- tasks:end -->"
     assert start in readme and end in readme
     block = readme.split(start)[1].split(end)[0].strip()
-    assert block == task_table(load_tasks()).strip(), "README task table is stale: run scripts/update_readme.py"
+    assert block == task_table(load_tasks(), link_base="../").strip(), "docs/tasks.md task table is stale: run scripts/update_readme.py"
 
 
 def test_every_task_is_credited():
@@ -73,3 +73,13 @@ def test_every_task_is_credited():
     for s in load_tasks():
         assert f"| {s.id} |" in credits, f"{s.id} missing from CREDITS.md"
         assert s.source_url, f"{s.id} has no source_url"
+
+
+def test_readme_counts_match_registry():
+    import re
+
+    specs = load_tasks()
+    m = re.search(r"<!-- counts -->\*\*(\d+) tasks in (\d+) areas\*\*<!-- /counts -->", (ROOT / "README.md").read_text())
+    assert m, "README.md lost its counts marker"
+    assert (int(m.group(1)), int(m.group(2))) == (len(specs), len({s.area for s in specs})), \
+        "README.md counts are stale: run scripts/update_readme.py"

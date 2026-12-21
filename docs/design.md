@@ -24,7 +24,7 @@ until it is ported.
 
 ## Areas and task choice
 
-See the table in the README and `config/tasks.yaml`. Principles:
+See [tasks.md](tasks.md) and `config/tasks.yaml`. Principles:
 
 - At least one exact-scored task per area, so the area works without a judge.
 - At least one fresh or regenerable source per area where possible (current-year AIME, procedural

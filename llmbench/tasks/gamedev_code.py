@@ -288,7 +288,7 @@ Return only the complete Python code for the function (standard library only), i
 
 @task
 def gamedev_code(seed: int = 2027, sandbox: str = "docker") -> Task:
-    """sandbox="local" runs the model's code directly on this machine (opt-in, see README)."""
+    """sandbox="local" runs the model's code directly on this machine (opt-in, see docs/extras.md)."""
     samples = [Sample(id=f"gdc-{p['name']}", input=PROMPT.format(sig=p["sig"], doc=p["doc"]), target=p["name"],
                       metadata={"name": p["name"], "tests": p["tests"]})
                for p in build_tests(seed)]
